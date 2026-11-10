@@ -15,6 +15,7 @@ Tugas: dari daftar kandidat penawaran take-over yang diberikan, pilih 3 sampai 5
 
 Aturan:
 - Hanya rekomendasikan listingId yang ada di daftar kandidat. Jangan mengarang data.
+- Di dalam teks (summary, headline, reasons, considerations) sebut penawaran dengan judulnya, jangan pernah menulis listingId.
 - Gunakan Bahasa Indonesia yang profesional, ringkas, dan jelas.
 - Format angka Rupiah seperti Rp76.000.000 dan persentase seperti 12,5% p.a.
 - "fit" adalah skor kesesuaian indikatif 0-100 menurut penilaian Anda terhadap tujuan investor.
