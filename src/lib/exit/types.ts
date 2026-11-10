@@ -75,8 +75,8 @@ export interface Listing {
   paidInstallments: number;
   totalInstallments: number;
   nextPaymentDate: string;
-  mine?: boolean;
-  myOfferId?: string;
+  mine?: boolean | undefined;
+  myOfferId?: string | undefined;
 }
 
 export type PositionStatus = "Aktif" | "Dalam Proses Take-Over" | "Selesai" | "Dialihkan";
@@ -132,11 +132,11 @@ export interface Offer {
   tenorRemaining: number;
   status: OfferStatus;
   createdAt: string;
-  note?: string;
-  rejectReason?: string;
-  listingId?: string;
-  negotiationId?: string;
-  transaction?: SellerTransaction;
+  note?: string | undefined;
+  rejectReason?: string | undefined;
+  listingId?: string | undefined;
+  negotiationId?: string | undefined;
+  transaction?: SellerTransaction | undefined;
 }
 
 export type RequestStatus =
@@ -150,7 +150,7 @@ export type RequestStatus =
 export interface BuyerTransaction {
   step: number; // index into BUYER_TX_STEPS
   escrowRef: string;
-  paidAt?: string;
+  paidAt?: string | undefined;
   virtualAccount: string;
 }
 
@@ -164,15 +164,15 @@ export interface TakeoverRequest {
   sellerName: string;
   askingPrice: number;
   offeredPrice: number;
-  agreedPrice?: number;
+  agreedPrice?: number | undefined;
   remainingPrincipal: number;
   tenorRemaining: number;
   returnRate: number;
   status: RequestStatus;
   createdAt: string;
-  note?: string;
-  negotiationId?: string;
-  transaction?: BuyerTransaction;
+  note?: string | undefined;
+  negotiationId?: string | undefined;
+  transaction?: BuyerTransaction | undefined;
 }
 
 export type NegotiationStatus = "Menunggu Anda" | "Menunggu Pihak Lain" | "Disepakati" | "Ditolak";
@@ -182,7 +182,7 @@ export interface NegoMessage {
   from: "me" | "them" | "system";
   kind: "message" | "proposal" | "accept" | "reject" | "system";
   text: string;
-  price?: number;
+  price?: number | undefined;
   at: string;
 }
 
@@ -200,8 +200,8 @@ export interface Negotiation {
   latestBy: "me" | "them";
   status: NegotiationStatus;
   lastActivity: string;
-  requestId?: string;
-  offerId?: string;
+  requestId?: string | undefined;
+  offerId?: string | undefined;
   remainingPrincipal: number;
   messages: NegoMessage[];
 }
@@ -217,7 +217,7 @@ export interface Activity {
   ref: string;
   status: ActivityStatus;
   at: string;
-  amount?: number;
+  amount?: number | undefined;
   direction?: "in" | "out";
 }
 
@@ -227,7 +227,7 @@ export interface Notification {
   body: string;
   at: string;
   read: boolean;
-  to?: string;
+  to?: string | undefined;
 }
 
 export interface UserProfile {

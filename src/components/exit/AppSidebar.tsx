@@ -39,7 +39,7 @@ export const SECONDARY_NAV: NavItem[] = [
   { to: "/help", label: "Help & Support", icon: Headphones },
 ];
 
-function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void }) {
+function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: (() => void) | undefined }) {
   const Icon = item.icon;
   return (
     <Link
@@ -82,7 +82,7 @@ function Swoosh() {
   );
 }
 
-export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+export function SidebarContent({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   const s = useExit();
   const navigate = useNavigate();
   return (
