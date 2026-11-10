@@ -1,0 +1,474 @@
+import { Link, createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  BadgeCheck,
+  CheckCircle2,
+  FileText,
+  Heart,
+  MapPin,
+  ShieldAlert,
+  XCircle,
+} from "lucide-react";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import { AppHeader } from "@/components/exit/AppHeader";
+import {
+  InstrumentBadge,
+  KeyValue,
+  MatchPill,
+  Panel,
+  PartnerMark,
+  StatusBadge,
+  matchBarClass,
+  matchTextClass,
+} from "@/components/exit/ui";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { formatDate, formatPercent, formatRupiah, parseRupiah } from "@/lib/exit/format";
+import { projectImage } from "@/lib/exit/images";
+import { MATCH_LABEL, matchLevel, matchReasons } from "@/lib/exit/matching";
+import { buildRisk } from "@/lib/exit/risk";
+import { INSTRUMENT_LABEL, listingMatch } from "@/lib/exit/selectors";
+import { submitTakeoverRequest, toggleFavorite, useExit } from "@/lib/exit/store";
+import { seedListings } from "@/lib/exit/seed";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/_investor/marketplace/$listingId")({
+  head: ({ params }) => {
+    const l = seedListings.find((x) => x.id === params.listingId);
+    const title = l ? `${l.title} — EXIT Marketplace` : "Detail Penawaran — EXIT";
+    const description = l
+      ? `Take-over posisi ${l.instrument === "P2P" ? "P2P Lending" : "SCF"} ${l.title}: imbal hasil ${l.returnRate}% p.a., sisa tenor ${l.tenorRemaining} bulan.`
+      : "Detail penawaran take-over investasi di EXIT.";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+      ],
+    };
+  },
+  component: ListingDetail,
+  notFoundComponent: () => (
+    <div className="p-10 text-center">
+      <p className="font-bold text-navy">Penawaran tidak ditemukan.</p>
+      <Link to="/marketplace" className="mt-3 inline-block font-semibold text-gold-dark">
+        Kembali ke Marketplace
+      </Link>
+    </div>
+  ),
+});
+
+const levelTone = (lvl: string) =>
+  lvl === "Rendah" ? "text-success bg-success-soft" : lvl === "Sedang" ? "text-gold-dark bg-beige" : "text-warning bg-warning-soft";
+
+function ListingDetail() {
+  const { listingId } = Route.useParams();
+  const s = useExit();
+  const navigate = useNavigate();
+  const l = s.listings.find((x) => x.id === listingId);
+  const [img, setImg] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [price, setPrice] = useState("");
+  const [note, setNote] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+
+  const risk = useMemo(
+    () => (l ? buildRisk(l.grade, l.sector, l.paymentStatus, l.tenorRemaining) : null),
+    [l],
+  );
+
+  if (!l || !risk) throw notFound();
+
+  const partner = s.partners.find((p) => p.id === l.partnerId);
+  const match = listingMatch(s, l);
+  const reasons = matchReasons(s.user.riskProfile, l);
+  const fav = s.favorites.includes(l.id);
+  const existing = s.requests.find(
+    (r) => r.listingId === l.id && !["Ditolak", "Selesai"].includes(r.status),
+  );
+  const discount = ((l.remainingPrincipal - l.transferPrice) / l.remainingPrincipal) * 100;
+  const gallery = l.gallery.length ? l.gallery : [l.image];
+
+  const openRequest = () => {
+    setPrice(formatRupiah(l.transferPrice).replace("Rp", ""));
+    setNote("");
+    setErr(null);
+    setOpen(true);
+  };
+
+  const submit = () => {
+    const value = parseRupiah(price);
+    if (value < l.transferPrice * 0.8) {
+      setErr(`Harga minimal ${formatRupiah(Math.ceil(l.transferPrice * 0.8))} (80% dari harga penawaran).`);
+      return;
+    }
+    if (value > l.transferPrice) {
+      setErr(`Harga tidak boleh melebihi harga penawaran ${formatRupiah(l.transferPrice)}.`);
+      return;
+    }
+    const id = submitTakeoverRequest(l.id, value, note);
+    setOpen(false);
+    if (id) {
+      toast.success(
+        value < l.transferPrice ? "Negosiasi dimulai dengan penjual." : "Permintaan take-over dikirim ke penjual.",
+      );
+      navigate({ to: "/overview" });
+    }
+  };
+
+  return (
+    <>
+      <AppHeader title="Detail Penawaran" />
+      <main className="space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        <Link to="/marketplace" className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-dark">
+          <ArrowLeft className="size-4" /> Kembali ke Marketplace
+        </Link>
+
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="space-y-6">
+            <section className="exit-card overflow-hidden">
+              <div className="grid gap-0 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+                <div className="p-3">
+                  <div className="relative overflow-hidden rounded-xl">
+                    <img
+                      src={projectImage(gallery[img] ?? l.image)}
+                      alt={l.title}
+                      width={1024}
+                      height={640}
+                      className="aspect-[16/10] w-full object-cover"
+                    />
+                    <MatchPill score={match} className="absolute left-3 top-3" />
+                  </div>
+                  {gallery.length > 1 && (
+                    <div className="mt-2 flex gap-2">
+                      {gallery.map((g, i) => (
+                        <button
+                          key={`${g}-${i}`}
+                          type="button"
+                          onClick={() => setImg(i)}
+                          aria-label={`Foto ${i + 1}`}
+                          className={cn(
+                            "overflow-hidden rounded-lg border-2",
+                            i === img ? "border-gold" : "border-transparent opacity-70",
+                          )}
+                        >
+                          <img src={projectImage(g)} alt="" width={1024} height={640} loading="lazy" className="h-14 w-20 object-cover" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-col p-5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <InstrumentBadge instrument={l.instrument} />
+                    <span className="text-sm font-medium text-foreground/75">{INSTRUMENT_LABEL[l.instrument]}</span>
+                    <StatusBadge status={l.paymentStatus} />
+                  </div>
+                  <h1 className="mt-3 text-2xl font-extrabold leading-tight text-navy">{l.title}</h1>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-foreground/75">
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="size-4" /> {l.location}
+                    </span>
+                    <span>Sektor {l.sector}</span>
+                    <span>Grade {l.grade}</span>
+                  </div>
+                  {partner && (
+                    <div className="mt-4 flex items-center gap-3 rounded-xl border bg-ivory p-3">
+                      <PartnerMark partner={partner} />
+                      <div className="min-w-0">
+                        <p className="flex items-center gap-1 text-sm font-bold text-navy">
+                          {partner.name} <BadgeCheck className="size-4 text-success" />
+                        </p>
+                        <p className="text-xs text-muted-foreground">{partner.license}</p>
+                      </div>
+                    </div>
+                  )}
+                  <div className="mt-4 grid grid-cols-2 gap-4">
+                    <KeyValue label="Harga Take-Over" value={formatRupiah(l.transferPrice)} />
+                    <KeyValue label="Sisa Pokok" value={formatRupiah(l.remainingPrincipal)} />
+                    <KeyValue label="Imbal Hasil" value={`${formatPercent(l.returnRate)} p.a.`} />
+                    <KeyValue label="Sisa Tenor" value={`${l.tenorRemaining} dari ${l.tenorTotal} bulan`} />
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <Tabs defaultValue="ringkasan">
+              <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-xl border bg-card p-1">
+                {[
+                  ["ringkasan", "Ringkasan"],
+                  ["detail", "Detail Investasi"],
+                  ["risiko", "Analisis Risiko"],
+                  ["mitra", "Mitra & Penerbit"],
+                  ["dokumen", "Dokumen"],
+                ].map(([v, label]) => (
+                  <TabsTrigger
+                    key={v}
+                    value={v!}
+                    className="rounded-lg px-4 py-2 text-sm font-semibold data-[state=active]:bg-beige data-[state=active]:text-gold-dark data-[state=active]:shadow-none"
+                  >
+                    {label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+
+              <TabsContent value="ringkasan" className="mt-4">
+                <Panel title="Ringkasan Penawaran">
+                  <p className="text-[15px] leading-relaxed text-foreground/85">{l.description}</p>
+                  <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                    <KeyValue label="Diskon dari Sisa Pokok" value={formatPercent(discount)} />
+                    <KeyValue label="Estimasi Imbal Hasil Sisa Tenor" value={formatRupiah((l.remainingPrincipal * l.returnRate * l.tenorRemaining) / 1200)} />
+                    <KeyValue label="Pembayaran Berikutnya" value={formatDate(l.nextPaymentDate)} />
+                  </div>
+                </Panel>
+              </TabsContent>
+
+              <TabsContent value="detail" className="mt-4">
+                <Panel title="Detail Investasi">
+                  <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                    {[
+                      ["Nilai Investasi Awal", formatRupiah(l.originalInvestment)],
+                      ["Sisa Pokok", formatRupiah(l.remainingPrincipal)],
+                      ["Harga Take-Over", formatRupiah(l.transferPrice)],
+                      ["Imbal Hasil", `${formatPercent(l.returnRate)} p.a.`],
+                      ["Angsuran Terbayar", `${l.paidInstallments} dari ${l.totalInstallments}`],
+                      ["Penggunaan Dana", l.useOfFunds],
+                      ["Jaminan", l.collateral],
+                      ["Penjual", `${l.sellerName} · Investor sejak ${l.sellerSince}`],
+                    ].map(([k, v]) => (
+                      <div key={k}>
+                        <dt className="text-xs text-muted-foreground">{k}</dt>
+                        <dd className="num mt-0.5 text-sm font-semibold text-navy">{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </Panel>
+              </TabsContent>
+
+              <TabsContent value="risiko" className="mt-4 space-y-4">
+                <Panel title="Analisis Risiko EXIT">
+                  <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                    <div className="grid size-28 shrink-0 place-items-center rounded-full border-8 border-beige">
+                      <div className="text-center">
+                        <p className="num text-3xl font-extrabold text-navy">{risk.score}</p>
+                        <p className="text-xs text-muted-foreground">dari 100</p>
+                      </div>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Klasifikasi Risiko</p>
+                      <p className={cn("mt-1 inline-flex rounded-lg px-3 py-1 font-bold", levelTone(risk.classification))}>
+                        Risiko {risk.classification}
+                      </p>
+                      <p className="mt-2 text-sm text-foreground/75">
+                        Skor lebih tinggi menunjukkan profil risiko yang lebih sehat berdasarkan penilaian internal EXIT.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-6 grid gap-4 md:grid-cols-2">
+                    {risk.factors.map((fct) => (
+                      <div key={fct.key} className="rounded-xl border p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="font-bold text-navy">{fct.label}</p>
+                          <span className={cn("rounded-md px-2 py-0.5 text-xs font-bold", levelTone(fct.level))}>
+                            {fct.level}
+                          </span>
+                        </div>
+                        <div className="mt-2 flex gap-1">
+                          {[1, 2, 3, 4, 5].map((n) => (
+                            <span key={n} className={cn("h-1.5 flex-1 rounded-full", n <= fct.score ? "bg-gold" : "bg-muted")} />
+                          ))}
+                        </div>
+                        <p className="mt-3 text-sm text-foreground/80">{fct.description}</p>
+                        <p className="mt-2 text-xs text-muted-foreground">
+                          <span className="font-semibold text-foreground/80">Mitigasi:</span> {fct.mitigation}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-5">
+                    <p className="font-bold text-navy">Faktor Pendukung</p>
+                    <ul className="mt-2 space-y-1.5">
+                      {risk.supporting.map((t) => (
+                        <li key={t} className="flex gap-2 text-sm text-foreground/80">
+                          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" /> {t}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <p className="mt-5 flex gap-2 rounded-lg bg-warning-soft px-3 py-2.5 text-xs leading-relaxed text-gold-dark">
+                    <ShieldAlert className="size-4 shrink-0" />
+                    Penilaian risiko EXIT merupakan analisis internal dan bukan jaminan terhadap kerugian investasi.
+                    Kinerja masa lalu tidak menjamin hasil di masa depan.
+                  </p>
+                </Panel>
+              </TabsContent>
+
+              <TabsContent value="mitra" className="mt-4">
+                <Panel title="Mitra & Penerbit">
+                  {partner && (
+                    <div className="flex gap-4">
+                      <PartnerMark partner={partner} size="lg" />
+                      <div>
+                        <p className="flex items-center gap-1 font-bold text-navy">
+                          {partner.name} <BadgeCheck className="size-4 text-success" />
+                        </p>
+                        <p className="text-sm text-foreground/80">{partner.description}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {partner.license} · {partner.licenseNo} · TKB90 {partner.tkb90}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                  <div className="mt-5 border-t pt-5">
+                    <p className="font-bold text-navy">{l.issuer}</p>
+                    <p className="mt-1 text-sm text-foreground/80">{l.issuerDescription}</p>
+                  </div>
+                </Panel>
+              </TabsContent>
+
+              <TabsContent value="dokumen" className="mt-4">
+                <Panel title="Dokumen">
+                  <ul className="divide-y">
+                    {["Perjanjian Pendanaan", "Ringkasan Laporan Keuangan", "Sertifikat Kepemilikan Posisi", "Surat Pernyataan Pengalihan"].map(
+                      (d) => (
+                        <li key={d} className="flex items-center justify-between gap-3 py-3">
+                          <span className="flex items-center gap-3 text-sm font-semibold text-navy">
+                            <FileText className="size-5 text-gold" /> {d}.pdf
+                          </span>
+                          <span className="text-xs text-muted-foreground">Contoh dokumen</span>
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                </Panel>
+              </TabsContent>
+            </Tabs>
+          </div>
+
+          <aside className="space-y-4 xl:sticky xl:top-24 xl:h-fit">
+            <Panel title="Kecocokan dengan Profil Anda">
+              <div className="flex items-end justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">Profil risiko: {s.user.riskProfile}</p>
+                  <p className={cn("text-sm font-bold", matchTextClass(match))}>{MATCH_LABEL[matchLevel(match)]}</p>
+                </div>
+                <p className={cn("num text-4xl font-extrabold", matchTextClass(match))}>{match}%</p>
+              </div>
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
+                <div className={cn("h-full rounded-full", matchBarClass(match))} style={{ width: `${match}%` }} />
+              </div>
+              <ul className="mt-4 space-y-2">
+                {reasons.map((r) => (
+                  <li key={r.text} className="flex gap-2 text-sm text-foreground/80">
+                    {r.ok ? (
+                      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
+                    ) : (
+                      <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" />
+                    )}
+                    {r.text}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-xs text-muted-foreground">Skor indikatif, bukan jaminan kesesuaian investasi.</p>
+            </Panel>
+
+            <div className="exit-card space-y-3 p-5">
+              {l.mine ? (
+                <p className="text-sm text-foreground/80">Ini adalah penawaran Anda sendiri.</p>
+              ) : existing ? (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm text-foreground/80">Permintaan Anda</span>
+                  <StatusBadge status={existing.status} />
+                </div>
+              ) : l.status !== "Tersedia" ? (
+                <p className="flex items-center gap-2 text-sm text-foreground/80">
+                  <XCircle className="size-4 text-destructive" /> Penawaran sedang dipesan investor lain.
+                </p>
+              ) : (
+                <Button variant="gold" size="lg" className="w-full" onClick={openRequest}>
+                  Ajukan Take-Over / Negosiasi
+                </Button>
+              )}
+              <Button variant="goldOutline" className="w-full" onClick={() => toggleFavorite(l.id)}>
+                <Heart className={cn(fav && "fill-gold text-gold")} /> {fav ? "Tersimpan di Favorit" : "Simpan ke Favorit"}
+              </Button>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="text-navy">Ajukan Take-Over</DialogTitle>
+            <DialogDescription>
+              Ajukan harga sesuai penawaran untuk langsung diproses, atau ajukan harga lebih rendah untuk memulai negosiasi.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="rounded-xl bg-ivory p-3 text-sm">
+              <p className="font-bold text-navy">{l.title}</p>
+              <p className="num text-muted-foreground">
+                Harga penawaran {formatRupiah(l.transferPrice)} · Sisa pokok {formatRupiah(l.remainingPrincipal)}
+              </p>
+            </div>
+            <div>
+              <label htmlFor="offer-price" className="text-sm font-bold text-navy">
+                Harga yang Anda ajukan
+              </label>
+              <div className="mt-1.5 flex h-11 items-center rounded-lg border bg-card px-3 focus-within:border-gold/70">
+                <span className="text-sm font-semibold text-muted-foreground">Rp</span>
+                <input
+                  id="offer-price"
+                  inputMode="numeric"
+                  value={price}
+                  onChange={(e) => {
+                    const n = parseRupiah(e.target.value);
+                    setPrice(n ? formatRupiah(n).replace("Rp", "") : "");
+                  }}
+                  className="num h-full flex-1 bg-transparent px-2 text-sm font-semibold text-navy outline-none"
+                />
+              </div>
+            </div>
+            <div>
+              <label htmlFor="offer-note" className="text-sm font-bold text-navy">
+                Catatan untuk penjual (opsional)
+              </label>
+              <textarea
+                id="offer-note"
+                rows={3}
+                maxLength={400}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                className="mt-1.5 w-full resize-none rounded-lg border bg-card p-3 text-sm outline-none focus:border-gold/70"
+              />
+            </div>
+            {err && <p className="text-sm text-destructive">{err}</p>}
+            <p className="text-xs text-muted-foreground">
+              Simulasi prototipe — tidak ada transaksi atau pembayaran nyata yang diproses.
+            </p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              Batal
+            </Button>
+            <Button variant="gold" onClick={submit}>
+              Kirim Permintaan
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
