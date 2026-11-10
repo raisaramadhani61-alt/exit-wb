@@ -143,7 +143,7 @@ export function AiAdvisor({ open, onOpenChange }: { open: boolean; onOpenChange:
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full overflow-y-auto border-l bg-background p-0 sm:max-w-[560px]">
+      <SheetContent side="right" className="w-full overflow-y-auto border-l bg-background p-0 sm:max-w-[560px] [&>button]:z-20 [&>button]:text-on-navy">
         <div className="sticky top-0 z-10 border-b bg-sidebar-gradient px-6 py-5 text-on-navy">
           <div className="flex items-center gap-3">
             <span className="grid size-10 place-items-center rounded-xl bg-gold-gradient text-navy">
