@@ -18,6 +18,7 @@ import { Route as InvestorProfileRouteImport } from './routes/_investor.profile'
 import { Route as InvestorMarketplaceIndexRouteImport } from './routes/_investor.marketplace.index'
 import { Route as InvestorMarketplaceListingIdRouteImport } from './routes/_investor.marketplace.$listingId'
 import { Route as InvestorPortfolioIndexRouteImport } from './routes/_investor.portfolio.index'
+import { Route as InvestorPortfolioPositionIdRouteImport } from './routes/_investor.portfolio.$positionId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -65,6 +66,12 @@ const InvestorPortfolioIndexRoute = InvestorPortfolioIndexRouteImport.update({
   path: '/portfolio/',
   getParentRoute: () => InvestorRoute,
 } as any)
+const InvestorPortfolioPositionIdRoute =
+  InvestorPortfolioPositionIdRouteImport.update({
+    id: '/portfolio/$positionId',
+    path: '/portfolio/$positionId',
+    getParentRoute: () => InvestorRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -73,6 +80,7 @@ export interface FileRoutesByFullPath {
   '/overview': typeof InvestorOverviewRoute
   '/profile': typeof InvestorProfileRoute
   '/marketplace/$listingId': typeof InvestorMarketplaceListingIdRoute
+  '/portfolio/$positionId': typeof InvestorPortfolioPositionIdRoute
   '/marketplace/': typeof InvestorMarketplaceIndexRoute
   '/portfolio/': typeof InvestorPortfolioIndexRoute
 }
@@ -83,6 +91,7 @@ export interface FileRoutesByTo {
   '/overview': typeof InvestorOverviewRoute
   '/profile': typeof InvestorProfileRoute
   '/marketplace/$listingId': typeof InvestorMarketplaceListingIdRoute
+  '/portfolio/$positionId': typeof InvestorPortfolioPositionIdRoute
   '/marketplace': typeof InvestorMarketplaceIndexRoute
   '/portfolio': typeof InvestorPortfolioIndexRoute
 }
@@ -95,6 +104,7 @@ export interface FileRoutesById {
   '/_investor/overview': typeof InvestorOverviewRoute
   '/_investor/profile': typeof InvestorProfileRoute
   '/_investor/marketplace/$listingId': typeof InvestorMarketplaceListingIdRoute
+  '/_investor/portfolio/$positionId': typeof InvestorPortfolioPositionIdRoute
   '/_investor/marketplace/': typeof InvestorMarketplaceIndexRoute
   '/_investor/portfolio/': typeof InvestorPortfolioIndexRoute
 }
@@ -107,6 +117,7 @@ export interface FileRouteTypes {
     | '/overview'
     | '/profile'
     | '/marketplace/$listingId'
+    | '/portfolio/$positionId'
     | '/marketplace/'
     | '/portfolio/'
   fileRoutesByTo: FileRoutesByTo
@@ -117,6 +128,7 @@ export interface FileRouteTypes {
     | '/overview'
     | '/profile'
     | '/marketplace/$listingId'
+    | '/portfolio/$positionId'
     | '/marketplace'
     | '/portfolio'
   id:
@@ -128,6 +140,7 @@ export interface FileRouteTypes {
     | '/_investor/overview'
     | '/_investor/profile'
     | '/_investor/marketplace/$listingId'
+    | '/_investor/portfolio/$positionId'
     | '/_investor/marketplace/'
     | '/_investor/portfolio/'
   fileRoutesById: FileRoutesById
@@ -203,6 +216,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InvestorPortfolioIndexRouteImport
       parentRoute: typeof InvestorRoute
     }
+    '/_investor/portfolio/$positionId': {
+      id: '/_investor/portfolio/$positionId'
+      path: '/portfolio/$positionId'
+      fullPath: '/portfolio/$positionId'
+      preLoaderRoute: typeof InvestorPortfolioPositionIdRouteImport
+      parentRoute: typeof InvestorRoute
+    }
   }
 }
 
@@ -211,6 +231,7 @@ interface InvestorRouteChildren {
   InvestorOverviewRoute: typeof InvestorOverviewRoute
   InvestorProfileRoute: typeof InvestorProfileRoute
   InvestorMarketplaceListingIdRoute: typeof InvestorMarketplaceListingIdRoute
+  InvestorPortfolioPositionIdRoute: typeof InvestorPortfolioPositionIdRoute
   InvestorMarketplaceIndexRoute: typeof InvestorMarketplaceIndexRoute
   InvestorPortfolioIndexRoute: typeof InvestorPortfolioIndexRoute
 }
@@ -220,6 +241,7 @@ const InvestorRouteChildren: InvestorRouteChildren = {
   InvestorOverviewRoute: InvestorOverviewRoute,
   InvestorProfileRoute: InvestorProfileRoute,
   InvestorMarketplaceListingIdRoute: InvestorMarketplaceListingIdRoute,
+  InvestorPortfolioPositionIdRoute: InvestorPortfolioPositionIdRoute,
   InvestorMarketplaceIndexRoute: InvestorMarketplaceIndexRoute,
   InvestorPortfolioIndexRoute: InvestorPortfolioIndexRoute,
 }
