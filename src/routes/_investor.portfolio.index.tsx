@@ -1,9 +1,9 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { BriefcaseBusiness, CalendarClock, ChevronRight, Layers, Percent, Search, Store, TrendingUp, Wallet } from "lucide-react";
+import { BriefcaseBusiness, CalendarClock, ChevronRight, Layers, Search, Store, TrendingUp, Wallet } from "lucide-react";
 import { useMemo, useState } from "react";
 import { AppHeader } from "@/components/exit/AppHeader";
 import { AllocationDonut, PerformanceChart } from "@/components/exit/PortfolioCharts";
-import { EmptyState, InstrumentBadge, PageIntro, Panel, SegmentTabs, StatCard, StatusBadge } from "@/components/exit/ui";
+import { EmptyState, InstrumentBadge, PageIntro, Panel, SegmentTabs, SimulationNote, StatCard, StatusBadge } from "@/components/exit/ui";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatPercent, formatRupiah, formatRupiahShort } from "@/lib/exit/format";
 import { projectImage } from "@/lib/exit/images";
@@ -378,9 +378,9 @@ function Portfolio() {
             </ul>
           )}
         </Panel>
-        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Percent className="size-3.5" /> Nilai dan grafik merupakan simulasi prototipe berdasarkan data posisi Anda, bukan laporan keuangan resmi.
-        </p>
+        <SimulationNote>
+          Nilai dan grafik merupakan simulasi prototipe berdasarkan data posisi Anda, bukan laporan keuangan resmi.
+        </SimulationNote>
       </main>
     </>
   );
