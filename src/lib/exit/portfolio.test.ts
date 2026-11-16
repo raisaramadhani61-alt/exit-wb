@@ -48,3 +48,16 @@ describe("payment schedule", () => {
     expect(rows[3]!.amount).toBe(p.nextPaymentAmount);
   });
 });
+
+import { validateAskingPrice } from "./portfolio";
+
+describe("asking price for a take-over offer", () => {
+  it("accepts 80% to 100% of the remaining principal", () => {
+    expect(validateAskingPrice(80_000_000, 100_000_000)).toBeNull();
+    expect(validateAskingPrice(100_000_000, 100_000_000)).toBeNull();
+  });
+  it("rejects below 80% and above 100% of the remaining principal", () => {
+    expect(validateAskingPrice(79_999_999, 100_000_000)).toBe("MIN:80000000");
+    expect(validateAskingPrice(100_000_001, 100_000_000)).toBe("MAX:100000000");
+  });
+});

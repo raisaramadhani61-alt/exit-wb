@@ -124,3 +124,16 @@ export function paymentSchedule(p: Position): ScheduleRow[] {
 export function daysUntil(iso: string, now: Date): number {
   return Math.ceil((new Date(iso).getTime() - now.getTime()) / DAY);
 }
+
+/** Seller asking price must sit between 80% and 100% of the remaining principal. */
+export const ASKING_MIN_RATIO = 0.8;
+export const ASKING_MAX_RATIO = 1;
+
+export function validateAskingPrice(price: number, outstanding: number): string | null {
+  const min = Math.ceil(outstanding * ASKING_MIN_RATIO);
+  const max = Math.floor(outstanding * ASKING_MAX_RATIO);
+  if (!price) return "Masukkan harga penawaran.";
+  if (price < min) return `MIN:${min}`;
+  if (price > max) return `MAX:${max}`;
+  return null;
+}
