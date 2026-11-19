@@ -113,19 +113,19 @@ function Portfolio() {
           <StatCard
             icon={Layers}
             label="Total Nilai Portofolio"
-            value={formatRupiah(sum.portfolioValue, { spaced: true })}
+            value={formatRupiahShort(sum.portfolioValue)}
             hint="Sisa pokok + imbal hasil diterima"
           />
           <StatCard
             icon={Wallet}
             label="Modal Diinvestasikan"
-            value={formatRupiah(sum.totalInvested, { spaced: true })}
+            value={formatRupiahShort(sum.totalInvested)}
             hint={`Imbal hasil diterima ${formatRupiahShort(sum.earned)}`}
           />
           <StatCard
             icon={TrendingUp}
             label="Estimasi Imbal Hasil"
-            value={formatRupiah(sum.estimatedReturn, { spaced: true })}
+            value={formatRupiahShort(sum.estimatedReturn)}
             hint={`Rata-rata ${formatPercent(sum.weightedRate)} p.a. hingga jatuh tempo`}
           />
           <StatCard

@@ -40,9 +40,11 @@ export function AllocationDonut({ slices, centerLabel, centerValue }: { slices: 
         {slices.map((s, i) => (
           <li key={s.key} className="flex items-center gap-3 py-2.5 text-sm">
             <span className="size-3 shrink-0 rounded-[3px]" style={{ background: SLICE_COLORS[i % SLICE_COLORS.length] }} />
-            <span className="min-w-0 flex-1 truncate font-medium text-navy">{s.label}</span>
-            <span className="num w-14 text-right font-semibold text-navy">{formatPercent(s.percent, 0)}</span>
-            <span className="num hidden w-32 text-right text-foreground/75 sm:block">{formatRupiah(s.value, { spaced: true })}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-semibold text-navy">{s.label}</span>
+              <span className="num block text-xs text-muted-foreground">{formatRupiah(s.value)}</span>
+            </span>
+            <span className="num shrink-0 text-right font-bold text-navy">{formatPercent(s.percent, 0)}</span>
           </li>
         ))}
         {slices.length === 0 && <li className="py-6 text-center text-sm text-muted-foreground">Belum ada posisi aktif.</li>}

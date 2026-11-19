@@ -9,4 +9,5 @@
 - [ ] Profile & Settings, Help & Support
 - [ ] Investment detail (tabs, risk analysis, compatibility, take-over request)
 - [ ] Register (4 steps), Forgot password, OTP
-- [ ] Portfolio, My Offers (create wizard), My Requests, Negotiations, Activity History, Our Partners
+- [x] Portfolio (list + position detail)
+- [ ] My Offers (create wizard), My Requests, Negotiations, Activity History, Our Partners

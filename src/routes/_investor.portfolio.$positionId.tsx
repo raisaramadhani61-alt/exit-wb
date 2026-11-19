@@ -116,7 +116,7 @@ function PositionDetail() {
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
           <div className="space-y-6">
             <section className="exit-card overflow-hidden">
-              <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+              <div className="grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)]">
                 <div className="p-3">
                   <img
                     src={projectImage(p.image)}
@@ -151,7 +151,7 @@ function PositionDetail() {
                       </div>
                     </div>
                   )}
-                  <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+                  <div className="mt-4 grid grid-cols-2 gap-4">
                     <KeyValue label="Investasi Awal" value={formatRupiah(p.invested)} />
                     <KeyValue label="Sisa Pokok" value={formatRupiah(p.outstanding)} />
                     <KeyValue label="Imbal Hasil" value={`${formatPercent(p.returnRate)} p.a.`} />
