@@ -197,7 +197,7 @@ function CreateOfferWizard({ open, onOpenChange }: { open: boolean; onOpenChange
   const finish = (draft: boolean) => {
     if (!p || !checkPrice()) return;
     const id = createOffer({ positionId: p.id, askingPrice: value, ...(note.trim() ? { note: note.trim() } : {}) }, draft);
-    if (!id) return toast.error("Posisi ini belum memenuhi syarat untuk ditawarkan.");
+    if (!id) { toast.error("Posisi ini belum memenuhi syarat untuk ditawarkan."); return; }
     if (draft) { toast.success("Draft penawaran disimpan."); reset(false); }
     else setStep(4);
   };
