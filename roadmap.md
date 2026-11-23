@@ -10,4 +10,5 @@
 - [ ] Investment detail (tabs, risk analysis, compatibility, take-over request)
 - [ ] Register (4 steps), Forgot password, OTP
 - [x] Portfolio (list + position detail)
-- [ ] My Offers (create wizard), My Requests, Negotiations, Activity History, Our Partners
+- [x] My Offers (create wizard)
+- [ ] My Requests, Negotiations, Activity History, Our Partners

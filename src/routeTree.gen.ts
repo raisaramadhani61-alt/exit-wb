@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as InvestorRouteImport } from './routes/_investor'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as InvestorHelpRouteImport } from './routes/_investor.help'
+import { Route as InvestorOffersRouteImport } from './routes/_investor.offers'
 import { Route as InvestorOverviewRouteImport } from './routes/_investor.overview'
 import { Route as InvestorProfileRouteImport } from './routes/_investor.profile'
 import { Route as InvestorMarketplaceIndexRouteImport } from './routes/_investor.marketplace.index'
@@ -37,6 +38,11 @@ const LoginRoute = LoginRouteImport.update({
 const InvestorHelpRoute = InvestorHelpRouteImport.update({
   id: '/help',
   path: '/help',
+  getParentRoute: () => InvestorRoute,
+} as any)
+const InvestorOffersRoute = InvestorOffersRouteImport.update({
+  id: '/offers',
+  path: '/offers',
   getParentRoute: () => InvestorRoute,
 } as any)
 const InvestorOverviewRoute = InvestorOverviewRouteImport.update({
@@ -77,6 +83,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/help': typeof InvestorHelpRoute
+  '/offers': typeof InvestorOffersRoute
   '/overview': typeof InvestorOverviewRoute
   '/profile': typeof InvestorProfileRoute
   '/marketplace/$listingId': typeof InvestorMarketplaceListingIdRoute
@@ -88,6 +95,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/help': typeof InvestorHelpRoute
+  '/offers': typeof InvestorOffersRoute
   '/overview': typeof InvestorOverviewRoute
   '/profile': typeof InvestorProfileRoute
   '/marketplace/$listingId': typeof InvestorMarketplaceListingIdRoute
@@ -101,6 +109,7 @@ export interface FileRoutesById {
   '/_investor': typeof InvestorRouteWithChildren
   '/login': typeof LoginRoute
   '/_investor/help': typeof InvestorHelpRoute
+  '/_investor/offers': typeof InvestorOffersRoute
   '/_investor/overview': typeof InvestorOverviewRoute
   '/_investor/profile': typeof InvestorProfileRoute
   '/_investor/marketplace/$listingId': typeof InvestorMarketplaceListingIdRoute
@@ -114,6 +123,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/help'
+    | '/offers'
     | '/overview'
     | '/profile'
     | '/marketplace/$listingId'
@@ -125,6 +135,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/help'
+    | '/offers'
     | '/overview'
     | '/profile'
     | '/marketplace/$listingId'
@@ -137,6 +148,7 @@ export interface FileRouteTypes {
     | '/_investor'
     | '/login'
     | '/_investor/help'
+    | '/_investor/offers'
     | '/_investor/overview'
     | '/_investor/profile'
     | '/_investor/marketplace/$listingId'
@@ -179,6 +191,13 @@ declare module '@tanstack/react-router' {
       path: '/help'
       fullPath: '/help'
       preLoaderRoute: typeof InvestorHelpRouteImport
+      parentRoute: typeof InvestorRoute
+    }
+    '/_investor/offers': {
+      id: '/_investor/offers'
+      path: '/offers'
+      fullPath: '/offers'
+      preLoaderRoute: typeof InvestorOffersRouteImport
       parentRoute: typeof InvestorRoute
     }
     '/_investor/overview': {
@@ -228,6 +247,7 @@ declare module '@tanstack/react-router' {
 
 interface InvestorRouteChildren {
   InvestorHelpRoute: typeof InvestorHelpRoute
+  InvestorOffersRoute: typeof InvestorOffersRoute
   InvestorOverviewRoute: typeof InvestorOverviewRoute
   InvestorProfileRoute: typeof InvestorProfileRoute
   InvestorMarketplaceListingIdRoute: typeof InvestorMarketplaceListingIdRoute
@@ -238,6 +258,7 @@ interface InvestorRouteChildren {
 
 const InvestorRouteChildren: InvestorRouteChildren = {
   InvestorHelpRoute: InvestorHelpRoute,
+  InvestorOffersRoute: InvestorOffersRoute,
   InvestorOverviewRoute: InvestorOverviewRoute,
   InvestorProfileRoute: InvestorProfileRoute,
   InvestorMarketplaceListingIdRoute: InvestorMarketplaceListingIdRoute,
