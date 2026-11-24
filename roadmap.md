@@ -11,4 +11,5 @@
 - [ ] Register (4 steps), Forgot password, OTP
 - [x] Portfolio (list + position detail)
 - [x] My Offers (create wizard)
-- [ ] My Requests, Negotiations, Activity History, Our Partners
+- [x] My Requests, Negotiations
+- [ ] Activity History, Our Partners
