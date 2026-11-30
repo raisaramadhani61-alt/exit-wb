@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as InvestorRouteImport } from './routes/_investor'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as UserFlowRouteImport } from './routes/user-flow'
 import { Route as InvestorHelpRouteImport } from './routes/_investor.help'
 import { Route as InvestorOffersRouteImport } from './routes/_investor.offers'
 import { Route as InvestorOverviewRouteImport } from './routes/_investor.overview'
@@ -37,6 +38,11 @@ const InvestorRoute = InvestorRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UserFlowRoute = UserFlowRouteImport.update({
+  id: '/user-flow',
+  path: '/user-flow',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InvestorHelpRoute = InvestorHelpRouteImport.update({
@@ -109,6 +115,7 @@ const InvestorRequestsRequestIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/user-flow': typeof UserFlowRoute
   '/help': typeof InvestorHelpRoute
   '/offers': typeof InvestorOffersRoute
   '/overview': typeof InvestorOverviewRoute
@@ -125,6 +132,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/user-flow': typeof UserFlowRoute
   '/help': typeof InvestorHelpRoute
   '/offers': typeof InvestorOffersRoute
   '/overview': typeof InvestorOverviewRoute
@@ -143,6 +151,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_investor': typeof InvestorRouteWithChildren
   '/login': typeof LoginRoute
+  '/user-flow': typeof UserFlowRoute
   '/_investor/help': typeof InvestorHelpRoute
   '/_investor/offers': typeof InvestorOffersRoute
   '/_investor/overview': typeof InvestorOverviewRoute
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/user-flow'
     | '/help'
     | '/offers'
     | '/overview'
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
+    | '/user-flow'
     | '/help'
     | '/offers'
     | '/overview'
@@ -194,6 +205,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_investor'
     | '/login'
+    | '/user-flow'
     | '/_investor/help'
     | '/_investor/offers'
     | '/_investor/overview'
@@ -212,6 +224,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   InvestorRoute: typeof InvestorRouteWithChildren
   LoginRoute: typeof LoginRoute
+  UserFlowRoute: typeof UserFlowRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -235,6 +248,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/user-flow': {
+      id: '/user-flow'
+      path: '/user-flow'
+      fullPath: '/user-flow'
+      preLoaderRoute: typeof UserFlowRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_investor/help': {
@@ -363,6 +383,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   InvestorRoute: InvestorRouteWithChildren,
   LoginRoute: LoginRoute,
+  UserFlowRoute: UserFlowRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

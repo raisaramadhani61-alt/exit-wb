@@ -1,5 +1,7 @@
 # EXIT roadmap
 
+- [x] Add isolated UF 1–UF 8 documentation at /user-flow, preserving existing pages.
+
 - [ ] Fix preview build (missing pages referenced by menu)
 - [ ] Investor shell layout (sidebar, header, simulated-event ticker)
 - [ ] Landing page, Login
