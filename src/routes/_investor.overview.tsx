@@ -15,6 +15,8 @@ export const Route = createFileRoute("/_investor/overview")({
       { name: "description", content: "Ringkasan portofolio, peluang take-over, dan aktivitas investor EXIT." },
       { property: "og:title", content: "Overview — EXIT" },
       { property: "og:description", content: "Ringkasan portofolio, peluang take-over, dan aktivitas investor EXIT." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Overview,

@@ -10,6 +10,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Your Investment, Your Exit. Platform take-over posisi P2P Lending dan SCF." },
       { property: "og:title", content: "EXIT — Early Investment Take-Over" },
       { property: "og:description", content: "Your Investment, Your Exit. Platform take-over posisi P2P Lending dan SCF." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
 });

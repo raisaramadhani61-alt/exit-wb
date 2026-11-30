@@ -10,6 +10,8 @@ export const Route = createFileRoute("/_investor/help")({
       { name: "description", content: "Pertanyaan umum dan bantuan penggunaan platform EXIT." },
       { property: "og:title", content: "Help & Support — EXIT" },
       { property: "og:description", content: "Pertanyaan umum dan bantuan penggunaan platform EXIT." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Help,

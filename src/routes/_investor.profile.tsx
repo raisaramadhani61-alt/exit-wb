@@ -13,6 +13,8 @@ export const Route = createFileRoute("/_investor/profile")({
       { name: "description", content: "Kelola informasi pribadi dan profil risiko investor EXIT." },
       { property: "og:title", content: "Profile & Settings — EXIT" },
       { property: "og:description", content: "Kelola informasi pribadi dan profil risiko investor EXIT." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Profile,

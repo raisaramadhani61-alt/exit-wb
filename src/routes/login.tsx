@@ -13,6 +13,8 @@ export const Route = createFileRoute("/login")({
       { name: "description", content: "Masuk ke akun investor EXIT untuk mengelola posisi investasi Anda." },
       { property: "og:title", content: "Masuk — EXIT" },
       { property: "og:description", content: "Masuk ke akun investor EXIT untuk mengelola posisi investasi Anda." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Login,

@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Requests and negotiations use separate index and dynamic detail routes, with transitions delegated to the existing prototype store, so sidebar navigation and transaction state remain consistent.

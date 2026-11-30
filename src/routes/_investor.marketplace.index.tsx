@@ -29,6 +29,8 @@ export const Route = createFileRoute("/_investor/marketplace/")({
         property: "og:description",
         content: "Temukan peluang take-over posisi P2P Lending dan SCF dari platform mitra terpercaya EXIT.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Marketplace,
