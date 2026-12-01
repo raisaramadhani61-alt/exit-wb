@@ -4,7 +4,8 @@
 
 - [ ] Fix preview build (missing pages referenced by menu)
 - [ ] Investor shell layout (sidebar, header, simulated-event ticker)
-- [ ] Landing page, Login
+- [ ] Landing page: Informasi dasar, Cara Kerja, Fitur Utama, FAQ, About Us, Kebijakan Privasi
+- [ ] Login
 - [ ] Overview
 - [ ] Marketplace (Figma layout, filters, profile matching, favorites)
 - [ ] AI goal-based recommendations (investor describes goals → model recommends offers with explanations)
