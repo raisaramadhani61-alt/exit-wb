@@ -14,4 +14,5 @@
 - [x] Portfolio (list + position detail)
 - [x] My Offers (create wizard)
 - [x] My Requests, Negotiations
-- [ ] Activity History, Our Partners
+- [x] Activity History (search, category/status/date filters, details, CSV export)
+- [ ] Our Partners

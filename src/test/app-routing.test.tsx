@@ -8,6 +8,7 @@ import { routeTree } from "@/routeTree.gen";
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
 describe("App routing", () => {
   it.each([
+    ["/activity", "/_investor/activity"],
     ["/requests", "/_investor/requests/"],
     ["/requests/rq-01", "/_investor/requests/$requestId"],
     ["/negotiations", "/_investor/negotiations/"],
