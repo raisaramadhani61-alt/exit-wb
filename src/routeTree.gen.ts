@@ -11,6 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as InvestorRouteImport } from './routes/_investor'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as CaraKerjaRouteImport } from './routes/cara-kerja'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as FiturRouteImport } from './routes/fitur'
+import { Route as KebijakanPrivasiRouteImport } from './routes/kebijakan-privasi'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as UserFlowRouteImport } from './routes/user-flow'
 import { Route as InvestorActivityRouteImport } from './routes/_investor.activity'
@@ -34,6 +39,31 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const InvestorRoute = InvestorRouteImport.update({
   id: '/_investor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CaraKerjaRoute = CaraKerjaRouteImport.update({
+  id: '/cara-kerja',
+  path: '/cara-kerja',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FiturRoute = FiturRouteImport.update({
+  id: '/fitur',
+  path: '/fitur',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KebijakanPrivasiRoute = KebijakanPrivasiRouteImport.update({
+  id: '/kebijakan-privasi',
+  path: '/kebijakan-privasi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -120,6 +150,11 @@ const InvestorRequestsRequestIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/cara-kerja': typeof CaraKerjaRoute
+  '/faq': typeof FaqRoute
+  '/fitur': typeof FiturRoute
+  '/kebijakan-privasi': typeof KebijakanPrivasiRoute
   '/login': typeof LoginRoute
   '/user-flow': typeof UserFlowRoute
   '/activity': typeof InvestorActivityRoute
@@ -138,6 +173,11 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/cara-kerja': typeof CaraKerjaRoute
+  '/faq': typeof FaqRoute
+  '/fitur': typeof FiturRoute
+  '/kebijakan-privasi': typeof KebijakanPrivasiRoute
   '/login': typeof LoginRoute
   '/user-flow': typeof UserFlowRoute
   '/activity': typeof InvestorActivityRoute
@@ -158,6 +198,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_investor': typeof InvestorRouteWithChildren
+  '/about': typeof AboutRoute
+  '/cara-kerja': typeof CaraKerjaRoute
+  '/faq': typeof FaqRoute
+  '/fitur': typeof FiturRoute
+  '/kebijakan-privasi': typeof KebijakanPrivasiRoute
   '/login': typeof LoginRoute
   '/user-flow': typeof UserFlowRoute
   '/_investor/activity': typeof InvestorActivityRoute
@@ -178,6 +223,11 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
+    | '/cara-kerja'
+    | '/faq'
+    | '/fitur'
+    | '/kebijakan-privasi'
     | '/login'
     | '/user-flow'
     | '/activity'
@@ -196,6 +246,11 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
+    | '/cara-kerja'
+    | '/faq'
+    | '/fitur'
+    | '/kebijakan-privasi'
     | '/login'
     | '/user-flow'
     | '/activity'
@@ -215,6 +270,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_investor'
+    | '/about'
+    | '/cara-kerja'
+    | '/faq'
+    | '/fitur'
+    | '/kebijakan-privasi'
     | '/login'
     | '/user-flow'
     | '/_investor/activity'
@@ -235,6 +295,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   InvestorRoute: typeof InvestorRouteWithChildren
+  AboutRoute: typeof AboutRoute
+  CaraKerjaRoute: typeof CaraKerjaRoute
+  FaqRoute: typeof FaqRoute
+  FiturRoute: typeof FiturRoute
+  KebijakanPrivasiRoute: typeof KebijakanPrivasiRoute
   LoginRoute: typeof LoginRoute
   UserFlowRoute: typeof UserFlowRoute
 }
@@ -253,6 +318,41 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof InvestorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cara-kerja': {
+      id: '/cara-kerja'
+      path: '/cara-kerja'
+      fullPath: '/cara-kerja'
+      preLoaderRoute: typeof CaraKerjaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fitur': {
+      id: '/fitur'
+      path: '/fitur'
+      fullPath: '/fitur'
+      preLoaderRoute: typeof FiturRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kebijakan-privasi': {
+      id: '/kebijakan-privasi'
+      path: '/kebijakan-privasi'
+      fullPath: '/kebijakan-privasi'
+      preLoaderRoute: typeof KebijakanPrivasiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -403,6 +503,11 @@ const InvestorRouteWithChildren = InvestorRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   InvestorRoute: InvestorRouteWithChildren,
+  AboutRoute: AboutRoute,
+  CaraKerjaRoute: CaraKerjaRoute,
+  FaqRoute: FaqRoute,
+  FiturRoute: FiturRoute,
+  KebijakanPrivasiRoute: KebijakanPrivasiRoute,
   LoginRoute: LoginRoute,
   UserFlowRoute: UserFlowRoute,
 }

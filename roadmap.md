@@ -2,9 +2,9 @@
 
 - [x] Add isolated UF 1–UF 8 documentation at /user-flow, preserving existing pages.
 
-- [ ] Fix preview build (missing pages referenced by menu)
+- [x] Fix preview build (missing pages referenced by menu)
 - [ ] Investor shell layout (sidebar, header, simulated-event ticker)
-- [ ] Landing page: Informasi dasar, Cara Kerja, Fitur Utama, FAQ, About Us, Kebijakan Privasi
+- [x] Landing page: Informasi dasar, Cara Kerja, Fitur Utama, FAQ, About Us, Kebijakan Privasi
 - [ ] Login
 - [ ] Overview
 - [ ] Marketplace (Figma layout, filters, profile matching, favorites)
