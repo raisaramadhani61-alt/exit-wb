@@ -1,7 +1,7 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { d } from "./Hero";
 
-const ITEMS: Array<[string, string, JSX.Element, string, CSSProperties?]> = [
+const ITEMS: Array<[string, string, ReactNode, string, CSSProperties?]> = [
   ["p1", "Data yang dikumpulkan", <><ellipse cx="12" cy="6" rx="8" ry="3" /><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6" /></>, "Nama, email, nomor telepon, NIK, foto KTP, verifikasi wajah, dan data posisi investasi dari platform mitra."],
   ["p2", "Tujuan penggunaan", <><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" /></>, "Verifikasi identitas, pencocokan profil risiko, pemrosesan take over, dan pemenuhan kewajiban hukum.", d(".1s")],
   ["p3", "Keamanan data", <><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 018 0v4" /></>, "Data disimpan terenkripsi dan hanya dapat diakses oleh pihak yang berwenang untuk proses transaksi."],
