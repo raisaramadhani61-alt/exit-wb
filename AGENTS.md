@@ -32,3 +32,4 @@ use the editor.
 - Requests and negotiations use separate index and dynamic detail routes, with transitions delegated to the existing prototype store, so sidebar navigation and transaction state remain consistent.
 - User-flow documentation is isolated in new presentation components and static content; it must not change operational authentication, investment data, or transaction logic.
 - Activity History reads the existing prototype activity log without changing transaction state; local-calendar filtering and CSV serialization live in tested pure helpers.
+- Auth presentation is scoped to the auth shell and routes; use existing prototype store actions, keep identity photos in component memory, and never present demo OTP or photo capture as real identity verification.
