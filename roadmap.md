@@ -6,6 +6,7 @@
 - [ ] Investor shell layout (sidebar, header, simulated-event ticker)
 - [x] Landing page: Informasi dasar, Cara Kerja, Fitur Utama, FAQ, About Us, Kebijakan Privasi
 - [x] Auth-only Login redesign and three-stage Register presentation using existing prototype actions (real account/password service remains unavailable)
+- [x] Verify auth completion on desktop and 360–390px phones: document consent, demo OTP, identity upload, camera capture/stop and fallback, registration success, saved profile, and return to dashboard (password checking remains simulated)
 - [ ] Overview
 - [ ] Marketplace (Figma layout, filters, profile matching, favorites)
 - [ ] AI goal-based recommendations (investor describes goals → model recommends offers with explanations)
