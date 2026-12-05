@@ -1,100 +1,66 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Layers, Percent, Repeat, Sparkles, Wallet } from "lucide-react";
-import { useMemo } from "react";
-import { AppHeader } from "@/components/exit/AppHeader";
-import { InstrumentBadge, Panel, PanelLink, StatCard, StatusBadge } from "@/components/exit/ui";
+import { ArrowRight, Building2, CheckCircle2, FileText, Handshake, Info, Layers, Percent, Repeat, Search, Wallet } from "lucide-react";
+import type { MouseEvent, ReactNode } from "react";
+import { AppHeader, HeaderSearch } from "@/components/exit/AppHeader";
+import { OverviewDonut, OverviewNumber, OverviewPerformance } from "@/components/exit/OverviewCharts";
+import { InstrumentBadge, StatusBadge } from "@/components/exit/ui";
 import { Button } from "@/components/ui/button";
-import { formatDate, formatPercent, formatRupiah } from "@/lib/exit/format";
-import { listingMatch, portfolioSummary } from "@/lib/exit/selectors";
-import { useExit } from "@/lib/exit/store";
+import { useOverviewData } from "@/hooks/useOverviewData";
+import { formatDate } from "@/lib/exit/format";
+import { overviewFormat } from "@/lib/exit/overview";
+import "@/components/exit/overview.css";
 
 export const Route = createFileRoute("/_investor/overview")({
-  head: () => ({
-    meta: [
-      { title: "Overview — EXIT" },
-      { name: "description", content: "Ringkasan portofolio, peluang take-over, dan aktivitas investor EXIT." },
-      { property: "og:title", content: "Overview — EXIT" },
-      { property: "og:description", content: "Ringkasan portofolio, peluang take-over, dan aktivitas investor EXIT." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => ({ meta: [
+    { title: "Overview — EXIT" },
+    { name: "description", content: "Ringkasan portofolio, performa investasi, peluang take-over, dan aktivitas investor EXIT." },
+    { property: "og:title", content: "Overview — EXIT" },
+    { property: "og:description", content: "Pantau portofolio, performa investasi, dan aktivitas terbaru Anda di EXIT." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: Overview,
 });
 
+function Frame({ title, action, children }: { title: ReactNode; action: ReactNode; children: ReactNode }) {
+  return <section className="overview-panel"><div className="overview-panel-header"><h3>{title}</h3>{action}</div>{children}</section>;
+}
+function EmptyInvestment() {
+  return <div className="overview-empty"><Layers className="size-10 text-gold" strokeWidth={1.4} /><p className="text-sm font-semibold">Belum ada investasi</p><Button asChild variant="goldOutline" size="sm"><Link to="/marketplace">Jelajahi Marketplace <ArrowRight /></Link></Button></div>;
+}
+function tilt(e: MouseEvent<HTMLDivElement>) {
+  if (window.matchMedia("(max-width: 767px), (prefers-reduced-motion: reduce)").matches) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--overview-x", `${(0.5 - (e.clientY - rect.top) / rect.height) * 8}deg`);
+  e.currentTarget.style.setProperty("--overview-y", `${((e.clientX - rect.left) / rect.width - 0.5) * 8}deg`);
+}
 function Overview() {
-  const s = useExit();
-  const sum = portfolioSummary(s);
-  const top = useMemo(
-    () =>
-      s.listings
-        .filter((l) => !l.mine && l.status === "Tersedia")
-        .map((l) => ({ l, m: listingMatch(s, l) }))
-        .sort((a, b) => b.m - a.m)
-        .slice(0, 3),
-    [s],
-  );
-
-  return (
-    <>
-      <AppHeader title="Overview" />
-      <main className="space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <div>
-          <h2 className="text-[28px] font-extrabold text-navy">Selamat Datang, {s.user.name.split(" ")[0]}! 👋</h2>
-          <p className="text-foreground/75">Kelola portofolio, temukan peluang take over, dan jaga likuiditas investasi Anda di EXIT.</p>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard icon={Layers} label="Total Nilai Investasi" value={formatRupiah(sum.totalInvested, { spaced: true })} />
-          <StatCard icon={Wallet} label="Imbal Hasil Diterima" value={formatRupiah(sum.earned, { spaced: true })} />
-          <StatCard icon={Percent} label="Imbal Hasil Rata-rata" value={`${formatPercent(sum.weightedRate)} p.a.`} />
-          <StatCard icon={Repeat} label="Posisi Aktif" value={`${sum.activeCount} Investasi`} />
-        </div>
-        <div className="flex flex-col gap-4 rounded-2xl bg-sidebar-gradient p-6 text-on-navy sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-lg font-bold">Belum yakin memilih penawaran?</p>
-            <p className="text-sm text-on-navy-muted">Ceritakan tujuan investasi Anda dan dapatkan rekomendasi AI beserta alasannya.</p>
-          </div>
-          <Button variant="gold" asChild>
-            <Link to="/marketplace" search={{ ai: true }}>
-              <Sparkles /> Rekomendasi AI
-            </Link>
-          </Button>
-        </div>
-        <div className="grid gap-6 xl:grid-cols-2">
-          <Panel title="Peluang Take Over Terbaru" action={<PanelLink to="/marketplace">Lihat Semua</PanelLink>}>
-            <ul className="divide-y">
-              {top.map(({ l, m }) => (
-                <li key={l.id} className="flex items-center justify-between gap-3 py-3">
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-2 truncate font-semibold text-navy">
-                      {l.title} <InstrumentBadge instrument={l.instrument} variant="soft" />
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      Sisa Tenor {l.tenorRemaining} bulan | Imbal Hasil {formatPercent(l.returnRate)} p.a. | Cocok {m}%
-                    </p>
-                  </div>
-                  <Link to="/marketplace/$listingId" params={{ listingId: l.id }} className="shrink-0 rounded-lg border border-gold/70 px-3 py-1.5 text-sm font-semibold text-gold-dark hover:bg-beige">
-                    Lihat
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Panel>
-          <Panel title="Aktivitas Terbaru">
-            <ul className="divide-y">
-              {s.activities.slice(0, 4).map((a) => (
-                <li key={a.id} className="flex items-center justify-between gap-3 py-3">
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold text-navy">{a.title}</p>
-                    <p className="truncate text-sm text-muted-foreground">{a.project} • {formatDate(a.at)}</p>
-                  </div>
-                  <StatusBadge status={a.status} />
-                </li>
-              ))}
-            </ul>
-          </Panel>
-        </div>
-      </main>
-    </>
-  );
+  const data = useOverviewData();
+  const { summary } = data;
+  const stats = [
+    { label: "Total Nilai Investasi", icon: Layers, value: summary.totalInvested, kind: "money" as const, suffix: "" },
+    { label: "Return Aktual", icon: Wallet, value: summary.earned, kind: "money" as const, suffix: "" },
+    { label: "Imbal Hasil Rata-rata", icon: Percent, value: summary.weightedRate, kind: "percent" as const, suffix: " p.a." },
+    { label: "Posisi Aktif", icon: Repeat, value: summary.activeCount, kind: "count" as const, suffix: " Investasi" },
+  ];
+  return <div className="exit-overview">
+    <AppHeader title="Overview" search={<HeaderSearch value={data.query} onChange={data.setQuery} placeholder="Cari peluang atau aktivitas..." className="hidden w-[min(400px,30vw)] md:flex" />} />
+    <main className="overview-main">
+      <div className="overview-welcome"><h2>Selamat Datang, {data.firstName}! 👋</h2><p>Kelola portofolio, temukan peluang take over, dan jaga likuiditas investasi Anda di EXIT.</p></div>
+      <div className="mt-4 md:hidden"><HeaderSearch value={data.query} onChange={data.setQuery} placeholder="Cari peluang atau aktivitas..." /></div>
+      <div className="overview-stats">{stats.map((stat) => <div key={stat.label} className="overview-stat" onMouseMove={tilt} onMouseLeave={(e) => { e.currentTarget.style.setProperty("--overview-x", "0deg"); e.currentTarget.style.setProperty("--overview-y", "0deg"); }}><div className="overview-stat-bg" aria-hidden="true" /><span className="overview-stat-icon"><stat.icon className="size-7" strokeWidth={1.6} /></span><div className="min-w-0"><p className="overview-stat-label">{stat.label}</p><p className="overview-stat-value"><OverviewNumber value={stat.value} kind={stat.kind} suffix={stat.suffix} /></p></div></div>)}</div>
+      <div className="overview-grid">
+        <Frame title="Ringkasan Portofolio" action={<Button asChild variant="link" size="sm"><Link to="/portfolio">Lihat Portofolio <ArrowRight /></Link></Button>}>{data.hasInvestments ? <OverviewDonut data={data} /> : <EmptyInvestment />}</Frame>
+        <Frame title={<span className="flex items-center gap-2">Performa Investasi <Info className="size-4 text-muted-foreground" aria-label="Grafik berdasarkan modal dan estimasi akumulasi imbal hasil" ><title>Modal dan estimasi akumulasi imbal hasil; riwayat saldo bulanan belum tersedia.</title></Info></span>} action={<select aria-label="Periode performa investasi" className="overview-period" value={data.months} onChange={(e) => { const value = Number(e.target.value); if (value === 3 || value === 6 || value === 12) data.setMonths(value); }}><option value={3}>3 Bulan</option><option value={6}>6 Bulan</option><option value={12}>12 Bulan</option></select>}>{data.hasInvestments ? <OverviewPerformance data={data} /> : <EmptyInvestment />}</Frame>
+        <Frame title="Peluang Take Over Terbaru" action={<Button asChild variant="link" size="sm"><Link to="/marketplace">Lihat Semua <ArrowRight /></Link></Button>}>
+          <ul>{data.opportunities.map((listing) => <li key={listing.id} className="overview-row"><span className="overview-row-icon"><Building2 className="size-6" strokeWidth={1.5} /></span><div className="overview-row-content"><div className="overview-row-title">{listing.title} <InstrumentBadge instrument={listing.instrument} variant="soft" /></div><p className="overview-row-meta">Sisa Tenor {listing.tenorRemaining} bulan | Imbal Hasil {overviewFormat(listing.returnRate, "percent")} p.a.</p></div><span className="overview-row-price">{overviewFormat(listing.transferPrice)}</span><Button asChild variant="goldOutline" size="sm" className="h-7 px-3 text-xs"><Link to="/marketplace/$listingId" params={{ listingId: listing.id }}>Lihat</Link></Button></li>)}</ul>
+          {data.opportunities.length === 0 && <div className="overview-empty"><Search className="size-8 text-gold" /><p className="text-sm text-muted-foreground">{data.query ? "Tidak ada peluang yang cocok." : "Belum ada peluang tersedia."}</p></div>}
+        </Frame>
+        <Frame title="Aktivitas Terbaru" action={<Button asChild variant="link" size="sm"><Link to="/activity">Lihat Semua <ArrowRight /></Link></Button>}>
+          <ul>{data.activities.map((activity) => { const Icon = activity.category === "Transaksi" || activity.category === "Negosiasi" ? Handshake : activity.category === "Verifikasi" ? CheckCircle2 : FileText; return <li key={activity.id} className="overview-row"><span className="overview-row-icon"><Icon className="size-6" strokeWidth={1.5} /></span><div className="overview-row-content"><p className="overview-row-title">{activity.title}</p><p className="overview-row-meta">{activity.project} · {formatDate(activity.at)}</p></div><div className="shrink-0 text-right">{activity.amount !== undefined && <p className={`mb-1 text-xs font-bold ${activity.direction === "in" ? "text-success" : "text-navy"}`}>{activity.direction === "in" ? "+ " : "− "}{overviewFormat(activity.amount)}</p>}<StatusBadge status={activity.status} /></div></li>; })}</ul>
+          {data.activities.length === 0 && <div className="overview-empty"><FileText className="size-8 text-gold" /><p className="text-sm text-muted-foreground">{data.query ? "Tidak ada aktivitas yang cocok." : "Belum ada aktivitas."}</p></div>}
+        </Frame>
+      </div>
+    </main>
+  </div>;
 }
