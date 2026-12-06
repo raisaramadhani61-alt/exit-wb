@@ -34,3 +34,5 @@ use the editor.
 - Activity History reads the existing prototype activity log without changing transaction state; local-calendar filtering and CSV serialization live in tested pure helpers.
 - Auth presentation is scoped to the auth shell and routes; use existing prototype store actions, keep identity photos in component memory, and never present demo OTP or photo capture as real identity verification.
 - Overview uses a read-only data hook and scoped presentation styles; exclude prototype records predating account membership and omit month-change badges without recorded historical balances, so new accounts do not inherit demo holdings or invented comparisons.
+- Dashboard colors are scoped to the investor shell; sidebar preferences use a separate presentation context and storage key so account and transaction state remain unchanged.
+- Partners presentation reads existing partner records, deriving absent status from verification/license fields and allowing an optional logoUrl without mutating seed data; card rotation applies only to decorative backgrounds to keep text sharp.

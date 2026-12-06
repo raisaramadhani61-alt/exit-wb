@@ -1,6 +1,7 @@
 import { Outlet, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppSidebar } from "@/components/exit/AppSidebar";
+import { SidebarProvider, useSidebarState } from "@/components/exit/SidebarState";
 import { processScheduled, useExit } from "@/lib/exit/store";
 
 export const Route = createFileRoute("/_investor")({
@@ -8,6 +9,11 @@ export const Route = createFileRoute("/_investor")({
 });
 
 function InvestorLayout() {
+  return <SidebarProvider><InvestorContent /></SidebarProvider>;
+}
+
+function InvestorContent() {
+  const { collapsed } = useSidebarState();
   const s = useExit();
   const navigate = useNavigate();
   const [hydrated, setHydrated] = useState(false);
@@ -27,9 +33,9 @@ function InvestorLayout() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="exit-dashboard min-h-screen bg-background">
       <AppSidebar />
-      <div className="lg:pl-[264px]">
+      <div className={`exit-dashboard-content ${collapsed ? "is-collapsed" : ""}`}>
         <Outlet />
       </div>
     </div>

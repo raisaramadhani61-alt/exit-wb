@@ -17,4 +17,5 @@
 - [x] My Offers (create wizard)
 - [x] My Requests, Negotiations
 - [x] Activity History (search, category/status/date filters, details, CSV export)
-- [ ] Our Partners
+- [x] Our Partners
+- [ ] Apply investor-only ivory/gold color tokens, collapsible light sidebar, and read-only Partners directory; verify desktop/mobile presentation without running test suites.

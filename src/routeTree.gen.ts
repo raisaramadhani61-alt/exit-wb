@@ -23,6 +23,7 @@ import { Route as InvestorActivityRouteImport } from './routes/_investor.activit
 import { Route as InvestorHelpRouteImport } from './routes/_investor.help'
 import { Route as InvestorOffersRouteImport } from './routes/_investor.offers'
 import { Route as InvestorOverviewRouteImport } from './routes/_investor.overview'
+import { Route as InvestorPartnersRouteImport } from './routes/_investor.partners'
 import { Route as InvestorProfileRouteImport } from './routes/_investor.profile'
 import { Route as InvestorMarketplaceIndexRouteImport } from './routes/_investor.marketplace.index'
 import { Route as InvestorMarketplaceListingIdRouteImport } from './routes/_investor.marketplace.$listingId'
@@ -102,6 +103,11 @@ const InvestorOverviewRoute = InvestorOverviewRouteImport.update({
   path: '/overview',
   getParentRoute: () => InvestorRoute,
 } as any)
+const InvestorPartnersRoute = InvestorPartnersRouteImport.update({
+  id: '/partners',
+  path: '/partners',
+  getParentRoute: () => InvestorRoute,
+} as any)
 const InvestorProfileRoute = InvestorProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -168,6 +174,7 @@ export interface FileRoutesByFullPath {
   '/help': typeof InvestorHelpRoute
   '/offers': typeof InvestorOffersRoute
   '/overview': typeof InvestorOverviewRoute
+  '/partners': typeof InvestorPartnersRoute
   '/profile': typeof InvestorProfileRoute
   '/marketplace/$listingId': typeof InvestorMarketplaceListingIdRoute
   '/negotiations/$negotiationId': typeof InvestorNegotiationsNegotiationIdRoute
@@ -192,6 +199,7 @@ export interface FileRoutesByTo {
   '/help': typeof InvestorHelpRoute
   '/offers': typeof InvestorOffersRoute
   '/overview': typeof InvestorOverviewRoute
+  '/partners': typeof InvestorPartnersRoute
   '/profile': typeof InvestorProfileRoute
   '/marketplace/$listingId': typeof InvestorMarketplaceListingIdRoute
   '/negotiations/$negotiationId': typeof InvestorNegotiationsNegotiationIdRoute
@@ -218,6 +226,7 @@ export interface FileRoutesById {
   '/_investor/help': typeof InvestorHelpRoute
   '/_investor/offers': typeof InvestorOffersRoute
   '/_investor/overview': typeof InvestorOverviewRoute
+  '/_investor/partners': typeof InvestorPartnersRoute
   '/_investor/profile': typeof InvestorProfileRoute
   '/_investor/marketplace/$listingId': typeof InvestorMarketplaceListingIdRoute
   '/_investor/negotiations/$negotiationId': typeof InvestorNegotiationsNegotiationIdRoute
@@ -244,6 +253,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/offers'
     | '/overview'
+    | '/partners'
     | '/profile'
     | '/marketplace/$listingId'
     | '/negotiations/$negotiationId'
@@ -268,6 +278,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/offers'
     | '/overview'
+    | '/partners'
     | '/profile'
     | '/marketplace/$listingId'
     | '/negotiations/$negotiationId'
@@ -293,6 +304,7 @@ export interface FileRouteTypes {
     | '/_investor/help'
     | '/_investor/offers'
     | '/_investor/overview'
+    | '/_investor/partners'
     | '/_investor/profile'
     | '/_investor/marketplace/$listingId'
     | '/_investor/negotiations/$negotiationId'
@@ -417,6 +429,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InvestorOverviewRouteImport
       parentRoute: typeof InvestorRoute
     }
+    '/_investor/partners': {
+      id: '/_investor/partners'
+      path: '/partners'
+      fullPath: '/partners'
+      preLoaderRoute: typeof InvestorPartnersRouteImport
+      parentRoute: typeof InvestorRoute
+    }
     '/_investor/profile': {
       id: '/_investor/profile'
       path: '/profile'
@@ -488,6 +507,7 @@ interface InvestorRouteChildren {
   InvestorHelpRoute: typeof InvestorHelpRoute
   InvestorOffersRoute: typeof InvestorOffersRoute
   InvestorOverviewRoute: typeof InvestorOverviewRoute
+  InvestorPartnersRoute: typeof InvestorPartnersRoute
   InvestorProfileRoute: typeof InvestorProfileRoute
   InvestorMarketplaceListingIdRoute: typeof InvestorMarketplaceListingIdRoute
   InvestorNegotiationsNegotiationIdRoute: typeof InvestorNegotiationsNegotiationIdRoute
@@ -504,6 +524,7 @@ const InvestorRouteChildren: InvestorRouteChildren = {
   InvestorHelpRoute: InvestorHelpRoute,
   InvestorOffersRoute: InvestorOffersRoute,
   InvestorOverviewRoute: InvestorOverviewRoute,
+  InvestorPartnersRoute: InvestorPartnersRoute,
   InvestorProfileRoute: InvestorProfileRoute,
   InvestorMarketplaceListingIdRoute: InvestorMarketplaceListingIdRoute,
   InvestorNegotiationsNegotiationIdRoute:

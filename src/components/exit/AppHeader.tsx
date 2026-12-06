@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Bell, ChevronDown, LogOut, Menu, Search, UserCog, LifeBuoy, CheckCheck } from "lucide-react";
+import { Bell, ChevronDown, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, UserCog, LifeBuoy, CheckCheck } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import {
   DropdownMenu,
@@ -22,6 +22,8 @@ import {
 import { formatDateTime, initials } from "@/lib/exit/format";
 import { unreadCount } from "@/lib/exit/selectors";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { useSidebarState } from "./SidebarState";
 
 export function HeaderSearch({
   value,
@@ -177,18 +179,22 @@ function AccountMenu() {
  */
 export function AppHeader({ title, search }: { title?: ReactNode; search?: ReactNode | false }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { collapsed, toggle } = useSidebarState();
   const navigate = useNavigate();
   return (
     <header className="sticky top-0 z-20 border-b border-border/70 bg-background/90 backdrop-blur">
       <div className="flex h-[72px] items-center gap-3 px-4 sm:px-6 lg:h-[80px] lg:px-8">
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={() => setMenuOpen(true)}
           aria-label="Buka menu"
+          aria-expanded={menuOpen}
           className="grid size-10 place-items-center rounded-lg text-navy hover:bg-muted lg:hidden"
         >
           <Menu className="size-6" />
-        </button>
+        </Button>
+        <Button variant="ghost" size="icon" onClick={toggle} aria-label={collapsed ? "Perluas sidebar" : "Ringkas sidebar"} title={collapsed ? "Perluas sidebar" : "Ringkas sidebar"} aria-expanded={!collapsed} className="hidden shrink-0 text-navy lg:inline-flex">{collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}</Button>
         <Link to="/overview" className="lg:hidden" aria-label="EXIT">
           <Logo tone="dark" withTagline={false} className="w-[84px]" />
         </Link>
@@ -209,7 +215,7 @@ export function AppHeader({ title, search }: { title?: ReactNode; search?: React
         </div>
       </div>
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="left" className="w-[280px] border-0 p-0">
+        <SheetContent side="left" className="exit-dashboard w-[280px] border-0 p-0">
           <SheetTitle className="sr-only">Navigasi EXIT</SheetTitle>
           <SidebarContent onNavigate={() => setMenuOpen(false)} />
         </SheetContent>

@@ -45,7 +45,6 @@
 .overview-row-price { font-size: 12px; font-weight: 750; white-space: nowrap; }
 .overview-empty { min-height: 206px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
 .overview-period { background: var(--background); border: 1px solid var(--border); color: var(--foreground); border-radius: 6px; font-size: 12px; padding: 5px 8px; }
-body:has(.exit-overview) > #root aside nav a[aria-current="page"], body:has(.exit-overview) aside nav a[data-status="active"] { background-image: var(--gradient-gold); border-radius: 24px; }
 @keyframes overview-reveal { from { opacity: 0; } to { opacity: 1; } }
 @media (min-width: 1400px) { .overview-allocation { gap: 20px; } .overview-legend li { grid-template-columns: 10px minmax(0,1fr) auto auto; } .overview-legend-value { grid-column: auto; } .overview-stat-value { font-size: 22px; } }
 @media (max-width: 1199px) { .overview-stats { grid-template-columns: repeat(2,minmax(0,1fr)); } .overview-grid { grid-template-columns: minmax(0,1fr); } .overview-legend li { grid-template-columns: 10px minmax(0,1fr) auto auto; } .overview-legend-value { grid-column: auto; } }
