@@ -18,4 +18,5 @@
 - [x] My Requests, Negotiations
 - [x] Activity History (search, category/status/date filters, details, CSV export)
 - [x] Our Partners
-- [ ] Apply investor-only ivory/gold color tokens, collapsible light sidebar, and read-only Partners directory; verify desktop/mobile presentation without running test suites.
+- [x] Apply investor-only ivory/gold color tokens, collapsible light sidebar, and read-only Partners directory; verify desktop/mobile presentation without running test suites.
+  - Verified through prototype login: sidebar collapse/reload persistence and tooltips, mobile drawer/navigation, six partners, search/reset/SCF filter, detail dialog, existing building image, 4/2/1-column layouts at 1440/977/768/390/360px, and reduced motion; no horizontal overflow or page errors.
