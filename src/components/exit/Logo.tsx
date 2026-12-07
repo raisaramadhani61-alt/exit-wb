@@ -1,13 +1,9 @@
-import logoLight from "@/assets/exit-logo-light.png.asset.json";
-import logoDark from "@/assets/exit-logo-dark.png.asset.json";
-import markLight from "@/assets/exit-logo-light-mark.png.asset.json";
-import markDark from "@/assets/exit-logo-dark-mark.png.asset.json";
 import { cn } from "@/lib/utils";
 
 /**
- * Original EXIT logo (extracted from the approved brand artwork).
- * tone="light" → white/gold for navy surfaces; tone="dark" → navy/gold for ivory surfaces.
- * withTagline=false hides "Early Investment Take Over / Your Investment, Your Exit."
+ * EXIT logo files are served locally from /public.
+ * tone="light" is for dark/navy surfaces; tone="dark" is for light surfaces.
+ * withTagline=false uses the compact wordmark for headers and navigation.
  */
 export function Logo({
   tone = "light",
@@ -18,19 +14,20 @@ export function Logo({
   withTagline?: boolean;
   className?: string;
 }) {
-  const src = withTagline
+  const file = withTagline
     ? tone === "light"
-      ? logoLight.url
-      : logoDark.url
+      ? "/exit-logo-light.png"
+      : "/exit-logo-dark.png"
     : tone === "light"
-      ? markLight.url
-      : markDark.url;
+      ? "/exit-logo-light-mark.png"
+      : "/exit-logo-dark-mark.png";
+
   return (
     <img
-      src={src}
+      src={file}
       alt="EXIT — Early Investment Take Over. Your Investment, Your Exit."
-      width={withTagline ? 666 : 666}
-      height={withTagline ? 312 : 200}
+      width={withTagline ? 776 : 772}
+      height={withTagline ? 355 : 265}
       className={cn("h-auto select-none", className)}
       draggable={false}
     />
