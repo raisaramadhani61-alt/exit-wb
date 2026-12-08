@@ -1,13 +1,15 @@
 import { useState } from "react";
 
+
 const QA = [
   ["Apa itu take over posisi investasi?", "Take over adalah pengalihan posisi investasi Anda kepada investor lain sebelum jatuh tempo, sehingga dana tidak harus menunggu sampai tenor selesai."],
-  ["Instrumen apa saja yang tersedia?", "Saat ini tersedia P2P Lending dan Supply Chain Financing (SCF) dari platform mitra EXIT."],
+  ["Instrumen apa saja yang tersedia?", "Saat ini tersedia P2P Lending dan Securities Crowdfunding (SCF) dari platform mitra EXIT."],
   ["Posisi seperti apa yang boleh dijual?", "Posisi harus lolos verifikasi EXIT. Posisi dengan kolektibilitas 5 tidak dapat disetujui."],
-  ["Bagaimana harga ditentukan?", "Penjual menentukan harga jual dan melihat estimasi diskon atau premi terhadap nilai posisi. Pembeli bisa menerima atau menawar."],
-  ["Kapan dana saya diterima?", "Setelah platform mitra mengonfirmasi perubahan kepemilikan, transaksi ditandai selesai dan dana diteruskan sesuai mekanisme settlement EXIT."],
-  ["Apakah data saya aman?", "Data identitas dipakai untuk verifikasi dan proses transaksi saja. Lihat Kebijakan Privasi di bawah untuk rinciannya."],
+  ["Bagaimana harga ditentukan?", "Penjual menentukan harga jual dan melihat estimasi nilai posisi investasinya."],
+  ["Kapan dana saya diterima?", "Setelah platform mitra mengonfirmasi perubahan kepemilikan dan proses transaksi selesai."],
+  ["Apakah data saya aman?", "Data identitas dipakai untuk verifikasi dan proses transaksi sesuai kebijakan privasi EXIT."]
 ];
+
 
 export function Faq() {
   const [open, setOpen] = useState<Set<number>>(new Set());
