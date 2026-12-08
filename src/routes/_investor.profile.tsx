@@ -2,9 +2,11 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AppHeader } from "@/components/exit/AppHeader";
 import { PageIntro, Panel } from "@/components/exit/ui";
 import { Button } from "@/components/ui/button";
-import { logout, setRiskProfile, useExit } from "@/lib/exit/store";
+import { setRiskProfile, useExit } from "@/lib/exit/store";
 import type { RiskProfile } from "@/lib/exit/types";
 import { cn } from "@/lib/utils";
+import { signOutFromApp } from "@/lib/auth";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_investor/profile")({
   head: () => ({
@@ -52,7 +54,7 @@ function Profile() {
             </div>
           </Panel>
         </div>
-        <Button variant="dangerOutline" onClick={() => { logout(); navigate({ to: "/login" }); }}>Keluar</Button>
+        <Button variant="dangerOutline" onClick={() => { void signOutFromApp().then(() => navigate({ to: "/login" })).catch((cause: unknown) => toast.error(cause instanceof Error ? cause.message : "Gagal keluar.")); }}>Keluar</Button>
       </main>
     </>
   );

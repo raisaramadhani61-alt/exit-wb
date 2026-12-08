@@ -13,6 +13,7 @@ import { seedPositions } from "@/lib/exit/seed";
 import { INSTRUMENT_LABEL, partnerById } from "@/lib/exit/selectors";
 import { createOffer, isPositionEligible, useExit } from "@/lib/exit/store";
 import { cn } from "@/lib/utils";
+import { useKycStatus } from "@/lib/kyc";
 
 export const Route = createFileRoute("/_investor/portfolio/$positionId")({
   head: ({ params }) => {
@@ -40,6 +41,7 @@ const ACTIVE_OFFER = ["Draft", "Dalam Verifikasi", "Dipublikasikan", "Dalam Nego
 function PositionDetail() {
   const { positionId } = Route.useParams();
   const s = useExit();
+  const kyc = useKycStatus();
   const p = s.positions.find((x) => x.id === positionId);
   const [hydrated, setHydrated] = useState(false);
   const [open, setOpen] = useState(false);
@@ -87,6 +89,7 @@ function PositionDetail() {
   const visible = showAll ? schedule : schedule.slice(Math.max(0, (nextIdx < 0 ? schedule.length : nextIdx) - 2), (nextIdx < 0 ? schedule.length : nextIdx) + 3);
 
   const openOffer = () => {
+    if (!kyc.approved) return;
     setPrice(formatRupiah(p.outstanding).replace("Rp", ""));
     setNote("");
     setErr(null);
@@ -94,6 +97,7 @@ function PositionDetail() {
   };
 
   const submit = () => {
+    if (!kyc.approved) return;
     const value = parseRupiah(price);
     const v = validateAskingPrice(value, p.outstanding);
     if (v?.startsWith("MIN:")) return setErr(`Harga minimal ${formatRupiah(Number(v.slice(4)))} (80% dari sisa pokok).`);
@@ -260,7 +264,7 @@ function PositionDetail() {
                     <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
                     Posisi ini memenuhi syarat untuk dialihkan ke investor lain di Marketplace.
                   </p>
-                  <Button variant="gold" className="w-full" onClick={openOffer}>
+                  <Button variant="gold" className="w-full" onClick={openOffer} disabled={!kyc.approved} title={!kyc.approved ? "Aksi transaksi tersedia setelah KYC disetujui." : undefined}>
                     <Tag /> Buat Penawaran Take-Over
                   </Button>
                 </div>
@@ -340,7 +344,7 @@ function PositionDetail() {
             <Button variant="outline" onClick={() => setOpen(false)}>
               Batal
             </Button>
-            <Button variant="gold" onClick={submit}>
+            <Button variant="gold" onClick={submit} disabled={!kyc.approved} title={!kyc.approved ? "Aksi transaksi tersedia setelah KYC disetujui." : undefined}>
               Ajukan Penawaran
             </Button>
           </DialogFooter>

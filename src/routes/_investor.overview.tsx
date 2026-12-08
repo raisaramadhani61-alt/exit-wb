@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Building2, CheckCircle2, FileText, Handshake, Info, Layers, Percent, Repeat, Search, Wallet } from "lucide-react";
+import { AlertCircle, ArrowRight, Building2, CheckCircle2, FileText, Handshake, Info, Layers, Percent, Repeat, Search, Wallet } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 import { AppHeader, HeaderSearch } from "@/components/exit/AppHeader";
 import { OverviewDonut, OverviewNumber, OverviewPerformance } from "@/components/exit/OverviewCharts";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useOverviewData } from "@/hooks/useOverviewData";
 import { formatDate } from "@/lib/exit/format";
 import { overviewFormat } from "@/lib/exit/overview";
+import { useKycStatus } from "@/lib/kyc";
 import "@/components/exit/overview.css";
 
 export const Route = createFileRoute("/_investor/overview")({
@@ -36,7 +37,9 @@ function tilt(e: MouseEvent<HTMLDivElement>) {
 }
 function Overview() {
   const data = useOverviewData();
+  const kyc = useKycStatus();
   const { summary } = data;
+  const kycLabel = kyc.error ? "Tidak dapat dimuat" : kyc.status === "approved" ? "Disetujui" : kyc.status === "rejected" ? "Ditolak" : "Menunggu";
   const stats = [
     { label: "Total Nilai Investasi", icon: Layers, value: summary.totalInvested, kind: "money" as const, suffix: "" },
     { label: "Return Aktual", icon: Wallet, value: summary.earned, kind: "money" as const, suffix: "" },
@@ -47,6 +50,16 @@ function Overview() {
     <AppHeader title="Overview" search={<HeaderSearch value={data.query} onChange={data.setQuery} placeholder="Cari peluang atau aktivitas..." className="hidden w-[min(400px,30vw)] md:flex" />} />
     <main className="overview-main">
       <div className="overview-welcome"><h2>Selamat Datang, {data.firstName}! 👋</h2><p>Kelola portofolio, temukan peluang take over, dan jaga likuiditas investasi Anda di EXIT.</p></div>
+      <section role={kyc.error ? "alert" : "status"} className={`mt-4 rounded-xl border p-4 ${kyc.status === "approved" ? "border-success/30 bg-success-soft" : kyc.status === "rejected" || kyc.error ? "border-destructive/30 bg-danger-soft" : "border-gold/30 bg-beige"}`}>
+        <div className="flex items-start gap-3">
+          {kyc.error ? <AlertCircle className="mt-0.5 size-5 shrink-0 text-destructive" /> : <CheckCircle2 className={`mt-0.5 size-5 shrink-0 ${kyc.status === "approved" ? "text-success" : kyc.status === "rejected" ? "text-destructive" : "text-gold-dark"}`} />}
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-navy">Status KYC: {kycLabel}</p>
+            <p className="mt-1 text-sm text-foreground/75">{kyc.error ? kyc.error : kyc.status === "approved" ? "Identitas Anda telah disetujui. Aksi transaksi tersedia." : kyc.status === "rejected" ? `Permohonan ditolak${kyc.row?.rejection_reason ? `: ${kyc.row.rejection_reason}` : "."}` : "Verifikasi identitas sedang menunggu persetujuan. Aksi transaksi belum tersedia."}</p>
+            {kyc.error && <Button variant="link" size="sm" className="mt-1" onClick={() => void kyc.reload()}>Coba lagi</Button>}
+          </div>
+        </div>
+      </section>
       <div className="mt-4 md:hidden"><HeaderSearch value={data.query} onChange={data.setQuery} placeholder="Cari peluang atau aktivitas..." /></div>
       <div className="overview-stats">{stats.map((stat) => <div key={stat.label} className="overview-stat" onMouseMove={tilt} onMouseLeave={(e) => { e.currentTarget.style.setProperty("--overview-x", "0deg"); e.currentTarget.style.setProperty("--overview-y", "0deg"); }}><div className="overview-stat-bg" aria-hidden="true" /><span className="overview-stat-icon"><stat.icon className="size-7" strokeWidth={1.6} /></span><div className="min-w-0"><p className="overview-stat-label">{stat.label}</p><p className="overview-stat-value"><OverviewNumber value={stat.value} kind={stat.kind} suffix={stat.suffix} /></p></div></div>)}</div>
       <div className="overview-grid">

@@ -25,6 +25,7 @@ import { Route as InvestorOffersRouteImport } from './routes/_investor.offers'
 import { Route as InvestorOverviewRouteImport } from './routes/_investor.overview'
 import { Route as InvestorPartnersRouteImport } from './routes/_investor.partners'
 import { Route as InvestorProfileRouteImport } from './routes/_investor.profile'
+import { Route as ExitOpsKycRouteImport } from './routes/exit-ops.kyc'
 import { Route as InvestorMarketplaceIndexRouteImport } from './routes/_investor.marketplace.index'
 import { Route as InvestorMarketplaceListingIdRouteImport } from './routes/_investor.marketplace.$listingId'
 import { Route as InvestorNegotiationsIndexRouteImport } from './routes/_investor.negotiations.index'
@@ -113,6 +114,11 @@ const InvestorProfileRoute = InvestorProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => InvestorRoute,
 } as any)
+const ExitOpsKycRoute = ExitOpsKycRouteImport.update({
+  id: '/exit-ops/kyc',
+  path: '/exit-ops/kyc',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InvestorMarketplaceIndexRoute =
   InvestorMarketplaceIndexRouteImport.update({
     id: '/marketplace/',
@@ -176,6 +182,7 @@ export interface FileRoutesByFullPath {
   '/overview': typeof InvestorOverviewRoute
   '/partners': typeof InvestorPartnersRoute
   '/profile': typeof InvestorProfileRoute
+  '/exit-ops/kyc': typeof ExitOpsKycRoute
   '/marketplace/$listingId': typeof InvestorMarketplaceListingIdRoute
   '/negotiations/$negotiationId': typeof InvestorNegotiationsNegotiationIdRoute
   '/portfolio/$positionId': typeof InvestorPortfolioPositionIdRoute
@@ -201,6 +208,7 @@ export interface FileRoutesByTo {
   '/overview': typeof InvestorOverviewRoute
   '/partners': typeof InvestorPartnersRoute
   '/profile': typeof InvestorProfileRoute
+  '/exit-ops/kyc': typeof ExitOpsKycRoute
   '/marketplace/$listingId': typeof InvestorMarketplaceListingIdRoute
   '/negotiations/$negotiationId': typeof InvestorNegotiationsNegotiationIdRoute
   '/portfolio/$positionId': typeof InvestorPortfolioPositionIdRoute
@@ -228,6 +236,7 @@ export interface FileRoutesById {
   '/_investor/overview': typeof InvestorOverviewRoute
   '/_investor/partners': typeof InvestorPartnersRoute
   '/_investor/profile': typeof InvestorProfileRoute
+  '/exit-ops/kyc': typeof ExitOpsKycRoute
   '/_investor/marketplace/$listingId': typeof InvestorMarketplaceListingIdRoute
   '/_investor/negotiations/$negotiationId': typeof InvestorNegotiationsNegotiationIdRoute
   '/_investor/portfolio/$positionId': typeof InvestorPortfolioPositionIdRoute
@@ -255,6 +264,7 @@ export interface FileRouteTypes {
     | '/overview'
     | '/partners'
     | '/profile'
+    | '/exit-ops/kyc'
     | '/marketplace/$listingId'
     | '/negotiations/$negotiationId'
     | '/portfolio/$positionId'
@@ -280,6 +290,7 @@ export interface FileRouteTypes {
     | '/overview'
     | '/partners'
     | '/profile'
+    | '/exit-ops/kyc'
     | '/marketplace/$listingId'
     | '/negotiations/$negotiationId'
     | '/portfolio/$positionId'
@@ -306,6 +317,7 @@ export interface FileRouteTypes {
     | '/_investor/overview'
     | '/_investor/partners'
     | '/_investor/profile'
+    | '/exit-ops/kyc'
     | '/_investor/marketplace/$listingId'
     | '/_investor/negotiations/$negotiationId'
     | '/_investor/portfolio/$positionId'
@@ -327,6 +339,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
   UserFlowRoute: typeof UserFlowRoute
+  ExitOpsKycRoute: typeof ExitOpsKycRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -443,6 +456,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InvestorProfileRouteImport
       parentRoute: typeof InvestorRoute
     }
+    '/exit-ops/kyc': {
+      id: '/exit-ops/kyc'
+      path: '/exit-ops/kyc'
+      fullPath: '/exit-ops/kyc'
+      preLoaderRoute: typeof ExitOpsKycRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_investor/marketplace/': {
       id: '/_investor/marketplace/'
       path: '/marketplace'
@@ -552,6 +572,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
   UserFlowRoute: UserFlowRoute,
+  ExitOpsKycRoute: ExitOpsKycRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

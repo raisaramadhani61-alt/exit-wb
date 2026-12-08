@@ -13,6 +13,7 @@ describe("App routing", () => {
     ["/requests/rq-01", "/_investor/requests/$requestId"],
     ["/negotiations", "/_investor/negotiations/"],
     ["/negotiations/ng-01", "/_investor/negotiations/$negotiationId"],
+    ["/exit-ops/kyc", "/exit-ops/kyc"],
   ])("matches %s to its investor page", (path, id) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes(path).at(-1)?.routeId).toBe(id);

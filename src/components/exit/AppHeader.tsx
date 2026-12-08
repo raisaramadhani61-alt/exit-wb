@@ -14,7 +14,6 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { SidebarContent } from "./AppSidebar";
 import { Logo } from "./Logo";
 import {
-  logout,
   markAllNotificationsRead,
   markNotificationRead,
   useExit,
@@ -24,6 +23,8 @@ import { unreadCount } from "@/lib/exit/selectors";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useSidebarState } from "./SidebarState";
+import { signOutFromApp } from "@/lib/auth";
+import { toast } from "sonner";
 
 export function HeaderSearch({
   value,
@@ -161,8 +162,9 @@ function AccountMenu() {
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={() => {
-            logout();
-            navigate({ to: "/login" });
+            void signOutFromApp().then(() => navigate({ to: "/login" })).catch((cause: unknown) => {
+              toast.error(cause instanceof Error ? cause.message : "Gagal keluar.");
+            });
           }}
           className="text-destructive focus:text-destructive"
         >

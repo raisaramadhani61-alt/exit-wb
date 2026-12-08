@@ -44,3 +44,5 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+Auth and KYC require a Supabase project. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the local environment before running the app; `VITE_SUPABASE_PUBLISHABLE_KEY` can be used instead of the anon key. Only use the public anon/publishable key in browser code—never expose a service-role key.

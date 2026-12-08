@@ -13,6 +13,7 @@ import { partnerName } from "@/lib/exit/selectors";
 import { createOffer, deleteOffer, isPositionEligible, submitDraftOffer, useExit, withdrawOffer } from "@/lib/exit/store";
 import type { Offer, OfferStatus, Position } from "@/lib/exit/types";
 import { cn } from "@/lib/utils";
+import { useKycStatus } from "@/lib/kyc";
 
 const TITLE = "My Offers — EXIT";
 const DESCRIPTION = "Kelola penawaran take-over posisi investasi Anda: draft, verifikasi, publikasi, hingga negosiasi dan penyelesaian.";
@@ -37,6 +38,7 @@ const STEPS = ["Pilih Posisi", "Verifikasi Info", "Harga Penawaran", "Tinjau", "
 
 function OffersPage() {
   const s = useExit();
+  const kyc = useKycStatus();
   const [tab, setTab] = useState<Tab>("all");
   const [q, setQ] = useState("");
   const [wizard, setWizard] = useState(false);
@@ -58,7 +60,7 @@ function OffersPage() {
           title="My Offers"
           description="Jual atau alihkan posisi investasi Anda kepada investor lain."
           actions={
-            <Button variant="gold" onClick={() => setWizard(true)}>
+            <Button variant="gold" onClick={() => setWizard(true)} disabled={!kyc.approved} title={!kyc.approved ? "Aksi transaksi tersedia setelah KYC disetujui." : undefined}>
               <Plus /> Buat Penawaran Take-Over
             </Button>
           }
@@ -96,7 +98,7 @@ function OffersPage() {
               icon={Tag}
               title="Belum ada penawaran"
               description="Pilih posisi dari portofolio Anda untuk mulai menawarkan take-over."
-              action={<Button variant="gold" onClick={() => setWizard(true)}><Plus /> Buat Penawaran</Button>}
+              action={<Button variant="gold" onClick={() => setWizard(true)} disabled={!kyc.approved} title={!kyc.approved ? "Aksi transaksi tersedia setelah KYC disetujui." : undefined}><Plus /> Buat Penawaran</Button>}
             />
           ) : (
             <div className="overflow-x-auto">
@@ -109,7 +111,7 @@ function OffersPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((o) => <OfferRow key={o.id} o={o} partner={partnerName(s, o.partnerId)} />)}
+                  {rows.map((o) => <OfferRow key={o.id} o={o} partner={partnerName(s, o.partnerId)} approved={kyc.approved} />)}
                 </tbody>
               </table>
             </div>
@@ -117,12 +119,12 @@ function OffersPage() {
         </Panel>
         <SimulationNote>Verifikasi mitra dan minat pembeli disimulasikan otomatis dalam prototipe ini.</SimulationNote>
       </main>
-      <CreateOfferWizard open={wizard} onOpenChange={setWizard} />
+      <CreateOfferWizard open={wizard} onOpenChange={setWizard} approved={kyc.approved} />
     </>
   );
 }
 
-function OfferRow({ o, partner }: { o: Offer; partner: string }) {
+function OfferRow({ o, partner, approved }: { o: Offer; partner: string; approved: boolean }) {
   return (
     <tr className="border-b last:border-0 hover:bg-muted/30">
       <td className="px-4 py-3">
@@ -141,7 +143,7 @@ function OfferRow({ o, partner }: { o: Offer; partner: string }) {
         <div className="flex justify-end gap-1.5">
           {o.status === "Draft" && (
             <>
-              <Button size="sm" variant="goldOutline" onClick={() => { submitDraftOffer(o.id); toast.success("Draft diajukan untuk verifikasi."); }}>Ajukan</Button>
+              <Button size="sm" variant="goldOutline" disabled={!approved} title={!approved ? "Aksi transaksi tersedia setelah KYC disetujui." : undefined} onClick={() => { submitDraftOffer(o.id); toast.success("Draft diajukan untuk verifikasi."); }}>Ajukan</Button>
               <Button size="sm" variant="ghost" aria-label="Hapus draft" onClick={() => deleteOffer(o.id)}><Trash2 /></Button>
             </>
           )}
@@ -152,7 +154,7 @@ function OfferRow({ o, partner }: { o: Offer; partner: string }) {
                   <Link to="/marketplace/$listingId" params={{ listingId: o.listingId }}>Lihat</Link>
                 </Button>
               )}
-              <Button size="sm" variant="ghost" onClick={() => { withdrawOffer(o.id); toast("Penawaran ditarik dan disimpan sebagai draft."); }}><Undo2 /> Tarik</Button>
+              <Button size="sm" variant="ghost" disabled={!approved} title={!approved ? "Aksi transaksi tersedia setelah KYC disetujui." : undefined} onClick={() => { withdrawOffer(o.id); toast("Penawaran ditarik dan disimpan sebagai draft."); }}><Undo2 /> Tarik</Button>
             </>
           )}
           {o.status === "Dalam Negosiasi" && o.positionId && (
@@ -166,7 +168,7 @@ function OfferRow({ o, partner }: { o: Offer; partner: string }) {
   );
 }
 
-function CreateOfferWizard({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+function CreateOfferWizard({ open, onOpenChange, approved }: { open: boolean; onOpenChange: (v: boolean) => void; approved: boolean }) {
   const s = useExit();
   const [step, setStep] = useState(0);
   const [posId, setPosId] = useState<string | null>(null);
@@ -195,6 +197,7 @@ function CreateOfferWizard({ open, onOpenChange }: { open: boolean; onOpenChange
   };
 
   const finish = (draft: boolean) => {
+    if (!approved && !draft) return;
     if (!p || !checkPrice()) return;
     const id = createOffer({ positionId: p.id, askingPrice: value, ...(note.trim() ? { note: note.trim() } : {}) }, draft);
     if (!id) { toast.error("Posisi ini belum memenuhi syarat untuk ditawarkan."); return; }
@@ -332,7 +335,7 @@ function CreateOfferWizard({ open, onOpenChange }: { open: boolean; onOpenChange
               {step < 3 ? (
                 <Button variant="gold" disabled={(step === 0 && !p) || (step === 1 && !confirmed)} onClick={next}>Lanjut</Button>
               ) : (
-                <Button variant="gold" onClick={() => finish(false)}>Ajukan Verifikasi</Button>
+                <Button variant="gold" disabled={!approved} title={!approved ? "Aksi transaksi tersedia setelah KYC disetujui." : undefined} onClick={() => finish(false)}>Ajukan Verifikasi</Button>
               )}
             </div>
           </div>

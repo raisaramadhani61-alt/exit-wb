@@ -10,6 +10,7 @@ import { partnerName } from "@/lib/exit/selectors";
 import { acceptNegotiation, fastForward, rejectNegotiation, sendCounterOffer, sendMessage, useExit } from "@/lib/exit/store";
 import type { NegoMessage } from "@/lib/exit/types";
 import { cn } from "@/lib/utils";
+import { useKycStatus } from "@/lib/kyc";
 
 export const Route = createFileRoute("/_investor/negotiations/$negotiationId")({
   head: () => ({
@@ -53,6 +54,7 @@ function Bubble({ m, them, me }: { m: NegoMessage; them: string; me: string }) {
 function NegotiationRoom() {
   const { negotiationId } = Route.useParams();
   const s = useExit();
+  const kyc = useKycStatus();
   const n = s.negotiations.find((x) => x.id === negotiationId);
   const [text, setText] = useState("");
   const [counter, setCounter] = useState("");
@@ -76,11 +78,12 @@ function NegotiationRoom() {
   const proposals = n.messages.filter((m) => m.price !== undefined && (m.kind === "proposal" || m.kind === "accept"));
 
   const send = () => {
-    if (!text.trim()) return;
+    if (!kyc.approved || !text.trim()) return;
     sendMessage(n.id, text);
     setText("");
   };
   const propose = () => {
+    if (!kyc.approved) return;
     const v = parseRupiah(counter);
     if (!v) return setErr("Masukkan harga.");
     if (v > n.remainingPrincipal) return setErr(`Harga tidak boleh melebihi sisa pokok ${formatRupiah(n.remainingPrincipal)}.`);
@@ -107,7 +110,7 @@ function NegotiationRoom() {
                 <p className="text-xs text-muted-foreground">Dengan {n.counterparty} · {n.role === "buyer" ? "Anda sebagai pembeli" : "Anda sebagai penjual"}</p>
               </div>
               {!closed && !myTurn && (
-                <Button size="sm" variant="ghost" onClick={() => fastForward(n.id)}>Simulasikan respons</Button>
+                <Button size="sm" variant="ghost" disabled={!kyc.approved} onClick={() => fastForward(n.id)}>Simulasikan respons</Button>
               )}
             </header>
             <div className="flex-1 space-y-3 overflow-y-auto bg-background/60 p-5">
@@ -119,8 +122,8 @@ function NegotiationRoom() {
                 <p className="py-2 text-center text-sm text-muted-foreground">Negosiasi telah {n.status === "Disepakati" ? "disepakati" : "ditutup"}.</p>
               ) : (
                 <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); send(); }}>
-                  <input value={text} onChange={(e) => setText(e.target.value)} placeholder={`Tulis pesan untuk ${n.counterparty}…`} className="h-10 flex-1 rounded-lg border bg-card px-3 text-sm outline-none focus:border-gold/70" />
-                  <Button type="submit" variant="gold" size="icon" aria-label="Kirim pesan"><Send /></Button>
+                  <input value={text} onChange={(e) => setText(e.target.value)} placeholder={`Tulis pesan untuk ${n.counterparty}…`} disabled={!kyc.approved} className="h-10 flex-1 rounded-lg border bg-card px-3 text-sm outline-none focus:border-gold/70 disabled:opacity-50" />
+                  <Button type="submit" variant="gold" size="icon" aria-label="Kirim pesan" disabled={!kyc.approved}><Send /></Button>
                 </form>
               )}
             </footer>
@@ -140,19 +143,19 @@ function NegotiationRoom() {
                 <div className="mt-5 space-y-3 border-t pt-4">
                   {myTurn && (
                     <div className="flex gap-2">
-                      <Button variant="gold" className="flex-1" onClick={() => { acceptNegotiation(n.id); toast.success("Harga disepakati."); }}>
+                      <Button variant="gold" className="flex-1" disabled={!kyc.approved} onClick={() => { acceptNegotiation(n.id); toast.success("Harga disepakati."); }}>
                         <Check /> Terima {formatRupiah(n.latestPrice)}
                       </Button>
                     </div>
                   )}
                   <label className="flex h-10 items-center gap-2 rounded-lg border bg-card px-3 focus-within:border-gold/70">
                     <span className="text-sm font-semibold text-muted-foreground">Rp</span>
-                    <input inputMode="numeric" value={counter} onChange={(e) => setCounter(e.target.value)} placeholder="Harga counter-offer" className="num w-full bg-transparent text-sm font-semibold outline-none" />
+                    <input inputMode="numeric" value={counter} onChange={(e) => setCounter(e.target.value)} placeholder="Harga counter-offer" disabled={!kyc.approved} className="num w-full bg-transparent text-sm font-semibold outline-none disabled:opacity-50" />
                   </label>
                   {err && <p className="text-sm text-destructive">{err}</p>}
                   <div className="flex gap-2">
-                    <Button variant="goldOutline" className="flex-1" onClick={propose}><Gavel /> Ajukan Counter-Offer</Button>
-                    <Button variant="ghost" className="text-destructive" onClick={() => { rejectNegotiation(n.id); toast("Negosiasi ditolak."); }}><X /> Tolak</Button>
+                    <Button variant="goldOutline" className="flex-1" disabled={!kyc.approved} onClick={propose}><Gavel /> Ajukan Counter-Offer</Button>
+                    <Button variant="ghost" className="text-destructive" disabled={!kyc.approved} onClick={() => { rejectNegotiation(n.id); toast("Negosiasi ditolak."); }}><X /> Tolak</Button>
                   </div>
                 </div>
               )}

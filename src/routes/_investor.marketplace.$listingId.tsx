@@ -41,6 +41,7 @@ import { INSTRUMENT_LABEL, listingMatch } from "@/lib/exit/selectors";
 import { submitTakeoverRequest, toggleFavorite, useExit } from "@/lib/exit/store";
 import { seedListings } from "@/lib/exit/seed";
 import { cn } from "@/lib/utils";
+import { useKycStatus } from "@/lib/kyc";
 
 export const Route = createFileRoute("/_investor/marketplace/$listingId")({
   head: ({ params }) => {
@@ -78,6 +79,7 @@ function ListingDetail() {
   const { listingId } = Route.useParams();
   const s = useExit();
   const navigate = useNavigate();
+  const kyc = useKycStatus();
   const l = s.listings.find((x) => x.id === listingId);
   const [img, setImg] = useState(0);
   const [open, setOpen] = useState(false);
@@ -103,6 +105,7 @@ function ListingDetail() {
   const gallery = l.gallery.length ? l.gallery : [l.image];
 
   const openRequest = () => {
+    if (!kyc.approved) return;
     setPrice(formatRupiah(l.transferPrice).replace("Rp", ""));
     setNote("");
     setErr(null);
@@ -110,6 +113,7 @@ function ListingDetail() {
   };
 
   const submit = () => {
+    if (!kyc.approved) return;
     const value = parseRupiah(price);
     if (value < l.transferPrice * 0.8) {
       setErr(`Harga minimal ${formatRupiah(Math.ceil(l.transferPrice * 0.8))} (80% dari harga penawaran).`);
@@ -398,7 +402,7 @@ function ListingDetail() {
                   <XCircle className="size-4 text-destructive" /> Penawaran sedang dipesan investor lain.
                 </p>
               ) : (
-                <Button variant="gold" size="lg" className="w-full" onClick={openRequest}>
+                <Button variant="gold" size="lg" className="w-full" onClick={openRequest} disabled={!kyc.approved} title={!kyc.approved ? "Aksi transaksi tersedia setelah KYC disetujui." : undefined}>
                   Ajukan Take-Over / Negosiasi
                 </Button>
               )}
@@ -465,7 +469,7 @@ function ListingDetail() {
             <Button variant="outline" onClick={() => setOpen(false)}>
               Batal
             </Button>
-            <Button variant="gold" onClick={submit}>
+            <Button variant="gold" onClick={submit} disabled={!kyc.approved} title={!kyc.approved ? "Aksi transaksi tersedia setelah KYC disetujui." : undefined}>
               Kirim Permintaan
             </Button>
           </DialogFooter>

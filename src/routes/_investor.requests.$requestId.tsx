@@ -10,6 +10,7 @@ import { BUYER_TX_STEPS } from "@/lib/exit/seed";
 import { partnerName } from "@/lib/exit/selectors";
 import { cancelRequest, fastForward, payEscrow, useExit } from "@/lib/exit/store";
 import { cn } from "@/lib/utils";
+import { useKycStatus } from "@/lib/kyc";
 
 export const Route = createFileRoute("/_investor/requests/$requestId")({
   head: () => ({
@@ -28,6 +29,7 @@ export const Route = createFileRoute("/_investor/requests/$requestId")({
 function RequestDetail() {
   const { requestId } = Route.useParams();
   const s = useExit();
+  const kyc = useKycStatus();
   const r = s.requests.find((x) => x.id === requestId);
 
   if (!r)
@@ -68,7 +70,7 @@ function RequestDetail() {
             </p>
             <div className="flex flex-wrap gap-2 pt-2">
               {r.status === "Menunggu Pembayaran" && !tx && (
-                <Button variant="gold" onClick={() => { payEscrow(r.id); toast.success("Pembayaran escrow berhasil (simulasi)."); }}>
+                <Button variant="gold" disabled={!kyc.approved} title={!kyc.approved ? "Aksi transaksi tersedia setelah KYC disetujui." : undefined} onClick={() => { payEscrow(r.id); toast.success("Pembayaran escrow berhasil (simulasi)."); }}>
                   <Landmark /> Bayar ke Escrow {formatRupiah(price)}
                 </Button>
               )}
@@ -78,10 +80,10 @@ function RequestDetail() {
                 </Button>
               )}
               {open && waitingSeller && (
-                <Button variant="ghost" onClick={() => fastForward(r.negotiationId ?? r.id)}>Simulasikan respons penjual</Button>
+                <Button variant="ghost" disabled={!kyc.approved} onClick={() => fastForward(r.negotiationId ?? r.id)}>Simulasikan respons penjual</Button>
               )}
               {open && (
-                <Button variant="ghost" className="text-destructive" onClick={() => { cancelRequest(r.id); toast("Permintaan dibatalkan."); }}>
+                <Button variant="ghost" className="text-destructive" disabled={!kyc.approved} onClick={() => { cancelRequest(r.id); toast("Permintaan dibatalkan."); }}>
                   Batalkan Permintaan
                 </Button>
               )}
