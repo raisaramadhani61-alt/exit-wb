@@ -75,13 +75,30 @@ export function PartnersPage() {
 
       <p className="partner-description">{partner.description}</p>
 
-      <Button
-        variant="goldOutline"
-        className="partner-detail"
-        onClick={() => window.open(partner.website, "_blank", "noopener,noreferrer")}
-      >
-        Kunjungi Platform <ArrowRight />
-      </Button>
+      <div className="partner-actions">
+  <Button
+    variant="goldOutline"
+    className="partner-detail"
+    onClick={() => setSelected(partner)}
+  >
+    Baca Selengkapnya <ArrowRight />
+  </Button>
+
+  <Button
+    variant="goldOutline"
+    className="partner-detail"
+    onClick={() => {
+      const website = partner.website?.trim();
+      if (!website) return;
+      const url = /^https?:\/\//i.test(website)
+        ? website
+        : `https://${website}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }}
+  >
+    Kunjungi Platform <ArrowRight />
+  </Button>
+</div>
     </DepthCard>
   ))}
 </div>
