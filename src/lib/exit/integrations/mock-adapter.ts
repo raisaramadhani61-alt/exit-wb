@@ -111,6 +111,29 @@ function findAccount(
   );
 }
 
+export function getSimulatedPartnerAccount(
+  partnerId: string,
+  investorId: string,
+): PartnerAdapterResult<PartnerAccount | null> {
+  const unavailable = unavailableInProduction<PartnerAccount | null>();
+  if (unavailable) return unavailable;
+  if (!findPartner(partnerId)) return unsupported("Mitra tidak ditemukan.");
+
+  const account = findAccount(readState(), partnerId, investorId);
+  if (!account) return success(null);
+  const { pendingSince: _pendingSince, ...publicAccount } = account;
+  return success(publicAccount);
+}
+
+export async function waitForSimulatedSync(): Promise<PartnerAdapterResult<null>> {
+  const unavailable = unavailableInProduction<null>();
+  if (unavailable) return unavailable;
+
+  const delay = 1_200 + Math.floor(Math.random() * 601);
+  await new Promise<void>((resolve) => window.setTimeout(resolve, delay));
+  return success(null);
+}
+
 function createAccount(partnerId: string, investorId: string, now: string): StoredPartnerAccount {
   return {
     id: `sim-account-${partnerId}-${investorId}`,
