@@ -130,6 +130,13 @@ export interface Offer {
   outstanding: number;
   askingPrice: number;
   tenorRemaining: number;
+    image?: ImageKey;
+  sector?: Sector;
+  location?: string;
+  returnRate?: number;
+  tenorTotal?: number;
+  paymentStatus?: PaymentStatus;
+  grade?: Grade;
   status: OfferStatus;
   createdAt: string;
   note?: string | undefined;

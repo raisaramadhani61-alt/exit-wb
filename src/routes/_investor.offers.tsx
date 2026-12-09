@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatDate, formatRupiah, formatRupiahShort, parseRupiah } from "@/lib/exit/format";
 import { validateAskingPrice } from "@/lib/exit/portfolio";
 import { partnerName } from "@/lib/exit/selectors";
-import { createOffer, deleteOffer, isPositionEligible, submitDraftOffer, useExit, withdrawOffer } from "@/lib/exit/store";
+import { createManualOffer, createOffer, deleteOffer, isPositionEligible, submitDraftOffer, useExit, withdrawOffer } from "@/lib/exit/store";
 import type { Offer, OfferStatus, Position } from "@/lib/exit/types";
 import { cn } from "@/lib/utils";
 import { useKycStatus } from "@/lib/kyc";
@@ -171,46 +171,141 @@ function OfferRow({ o, partner, approved }: { o: Offer; partner: string; approve
 function CreateOfferWizard({ open, onOpenChange, approved }: { open: boolean; onOpenChange: (v: boolean) => void; approved: boolean }) {
   const s = useExit();
   const [step, setStep] = useState(0);
-  const [posId, setPosId] = useState<string | null>(null);
-  const [price, setPrice] = useState("");
-  const [note, setNote] = useState("");
-  const [err, setErr] = useState<string | null>(null);
-  const [confirmed, setConfirmed] = useState(false);
+ const [partnerId, setPartnerId] = useState("");
+const [title, setTitle] = useState("");
+const [instrument, setInstrument] = useState<"P2P" | "SCF">("P2P");
+const [originalInvestment, setOriginalInvestment] = useState("");
+const [outstanding, setOutstanding] = useState("");
+const [returnRate, setReturnRate] = useState("");
+const [tenorTotal, setTenorTotal] = useState("");
+const [tenorRemaining, setTenorRemaining] = useState("");
+const [paymentStatus, setPaymentStatus] = useState<"Lancar" | "Dalam Perhatian">("Lancar");
+const [grade, setGrade] = useState<"A" | "A-" | "B+" | "B">("B");
+const [price, setPrice] = useState("");
+const [note, setNote] = useState("");
+const [err, setErr] = useState<string | null>(null);
+const [confirmed, setConfirmed] = useState(false);
 
-  const candidates = s.positions.filter((p) => p.status !== "Dialihkan" && p.status !== "Selesai");
-  const p: Position | undefined = s.positions.find((x) => x.id === posId);
-  const value = parseRupiah(price);
+const selectedPartner = s.partners.find(
+  (partner) => partner.id === partnerId
+);
+
+const value = parseRupiah(price);
+const outstandingValue = parseRupiah(outstanding);
 
   const reset = (v: boolean) => {
-    if (!v) { setStep(0); setPosId(null); setPrice(""); setNote(""); setErr(null); setConfirmed(false); }
-    onOpenChange(v);
-  };
+  if (!v) {
+    setStep(0);
+    setPartnerId("");
+    setTitle("");
+    setInstrument("P2P");
+    setOriginalInvestment("");
+    setOutstanding("");
+    setReturnRate("");
+    setTenorTotal("");
+    setTenorRemaining("");
+    setPaymentStatus("Lancar");
+    setGrade("B");
+    setPrice("");
+    setNote("");
+    setErr(null);
+    setConfirmed(false);
+  }
+  onOpenChange(v);
+};
 
   const checkPrice = () => {
-    if (!p) return false;
-    const v = validateAskingPrice(value, p.outstanding);
-    if (v?.startsWith("MIN:")) { setErr(`Harga minimal ${formatRupiah(Number(v.slice(4)))} (80% dari sisa pokok).`); return false; }
-    if (v?.startsWith("MAX:")) { setErr(`Harga tidak boleh melebihi sisa pokok ${formatRupiah(Number(v.slice(4)))}.`); return false; }
-    if (v) { setErr(v); return false; }
-    setErr(null);
-    return true;
-  };
+  if (outstandingValue <= 0) {
+    setErr("Sisa pokok investasi harus diisi.");
+    return false;
+  }
 
-  const finish = (draft: boolean) => {
-    if (!approved && !draft) return;
-    if (!p || !checkPrice()) return;
-    const id = createOffer({ positionId: p.id, askingPrice: value, ...(note.trim() ? { note: note.trim() } : {}) }, draft);
-    if (!id) { toast.error("Posisi ini belum memenuhi syarat untuk ditawarkan."); return; }
-    if (draft) { toast.success("Draft penawaran disimpan."); reset(false); }
-    else setStep(4);
-  };
+  const validation = validateAskingPrice(value, outstandingValue);
+
+  if (validation?.startsWith("MIN:")) {
+    setErr(`Harga minimal ${formatRupiah(Number(validation.slice(4)))} (80% dari sisa pokok).`);
+    return false;
+  }
+
+  if (validation?.startsWith("MAX:")) {
+    setErr(`Harga tidak boleh melebihi sisa pokok ${formatRupiah(Number(validation.slice(4)))}.`);
+    return false;
+  }
+
+  if (validation) {
+    setErr(validation);
+    return false;
+  }
+
+  setErr(null);
+  return true;
+};
+
+  
+const finish = (draft: boolean) => {
+  if (!approved && !draft) return;
+
+  if (
+    !partnerId ||
+    !title.trim() ||
+    parseRupiah(originalInvestment) <= 0 ||
+    outstandingValue <= 0 ||
+    !returnRate ||
+    !tenorTotal ||
+    !tenorRemaining
+  ) {
+    toast.error("Lengkapi informasi investasi terlebih dahulu.");
+    return;
+  }
+
+  if (Number(tenorRemaining) > Number(tenorTotal)) {
+    toast.error("Sisa tenor tidak boleh melebihi total tenor.");
+    return;
+  }
+
+  if (!checkPrice()) return;
+
+  const id = createManualOffer(
+    {
+      title: title.trim(),
+      instrument,
+      partnerId,
+      originalInvestment: parseRupiah(originalInvestment),
+      outstanding: outstandingValue,
+      askingPrice: value,
+      tenorRemaining: Number(tenorRemaining),
+      image: "apartment",
+      sector: "UMKM",
+      location: "Indonesia",
+      returnRate: Number(returnRate),
+      tenorTotal: Number(tenorTotal),
+      paymentStatus,
+      grade,
+      ...(note.trim() ? { note: note.trim() } : {}),
+    },
+    draft
+  );
+
+  if (draft) {
+    toast.success("Draft penawaran disimpan.");
+    reset(false);
+  } else {
+    setStep(4);
+  }
+};
 
   const next = () => {
-    if (step === 0 && !p) return;
-    if (step === 1 && !confirmed) return;
-    if (step === 2 && !checkPrice()) return;
-    setStep((x) => x + 1);
-  };
+  if (step === 0 && (!partnerId || !title.trim())) {
+    toast.error("Pilih mitra dan isi nama posisi investasi.");
+    return;
+  }
+
+  if (step === 1 && !confirmed) return;
+
+  if (step === 2 && !checkPrice()) return;
+
+  setStep((x) => x + 1);
+};
 
   return (
     <Dialog open={open} onOpenChange={reset}>
@@ -229,117 +324,324 @@ function CreateOfferWizard({ open, onOpenChange, approved }: { open: boolean; on
           ))}
         </ol>
 
-        {step === 0 && (
+       
+{step === 0 && (
+  <div className="space-y-4">
+    <div className="space-y-2">
+      <label className="text-sm font-semibold text-navy">
+        Mitra / Platform
+      </label>
+      <select
+        value={partnerId}
+        onChange={(e) => {
+          const id = e.target.value;
+          setPartnerId(id);
+          const partner = s.partners.find((x) => x.id === id);
+          if (partner?.instruments.length) {
+            setInstrument(partner.instruments[0] ?? "P2P");
+          }
+        }}
+        className="h-11 w-full rounded-lg border bg-card px-3 text-sm"
+      >
+        <option value="">Pilih mitra platform</option>
+        {s.partners.map((partner) => (
+          <option key={partner.id} value={partner.id}>
+            {partnerName(s, partner.id)}
+          </option>
+        ))}
+      </select>
+    </div>
+
+    {selectedPartner && (
+      <>
+        <div className="space-y-2">
+          <label className="text-sm font-semibold text-navy">
+            Instrumen
+          </label>
+          <select
+            value={instrument}
+            onChange={(e) => setInstrument(e.target.value as "P2P" | "SCF")}
+            className="h-11 w-full rounded-lg border bg-card px-3 text-sm"
+          >
+            {selectedPartner.instruments.map((item) => (
+              <option key={item} value={item}>{item}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-2">
+          <label className="text-sm font-semibold text-navy">
+            Nama Proyek / Posisi Investasi
+          </label>
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Contoh: Pendanaan UMKM Sejahtera"
+            className="h-11 w-full rounded-lg border bg-card px-3 text-sm"
+          />
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">
-            {candidates.length === 0 && <p className="text-sm text-muted-foreground">Tidak ada posisi aktif di portofolio Anda.</p>}
-            {candidates.map((c) => {
-              const el = isPositionEligible(c, s.offers);
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  disabled={!el.ok}
-                  onClick={() => setPosId(c.id)}
-                  className={cn(
-                    "flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors",
-                    el.ok ? "hover:border-gold/70" : "cursor-not-allowed opacity-60",
-                    posId === c.id && "border-gold bg-beige",
-                  )}
-                >
-                  <div className="min-w-0">
-                    <p className="font-semibold text-navy">{c.title}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {partnerName(s, c.partnerId)} · Sisa pokok {formatRupiahShort(c.outstanding)} · {c.tenorRemaining} bln
-                    </p>
-                    {!el.ok && <p className="mt-1 text-xs font-medium text-destructive">{el.reason}</p>}
-                  </div>
-                  {posId === c.id ? <Check className="size-5 shrink-0 text-gold-dark" /> : <InstrumentBadge instrument={c.instrument} />}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {step === 1 && p && (
-          <div className="space-y-4">
-            <div className="grid gap-3 rounded-xl border p-4 sm:grid-cols-2">
-              <KeyValue label="Investasi" value={p.title} />
-              <KeyValue label="Mitra" value={partnerName(s, p.partnerId)} />
-              <KeyValue label="Investasi Awal" value={formatRupiah(p.invested)} />
-              <KeyValue label="Sisa Pokok" value={formatRupiah(p.outstanding)} />
-              <KeyValue label="Imbal Hasil" value={`${p.returnRate}% p.a.`} />
-              <KeyValue label="Sisa Tenor" value={`${p.tenorRemaining} dari ${p.tenorTotal} bulan`} />
-              <KeyValue label="Status Pembayaran" value={p.paymentStatus} />
-              <KeyValue label="Grade" value={p.grade} />
-            </div>
-            <label className="flex items-start gap-2 text-sm text-foreground/80">
-              <input type="checkbox" className="mt-0.5 accent-gold" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
-              Saya mengonfirmasi data posisi di atas sesuai dengan catatan di platform mitra.
+            <label className="text-sm font-semibold text-navy">
+              Investasi Awal (Rp)
             </label>
+            <input
+              inputMode="numeric"
+              value={originalInvestment}
+              onChange={(e) => setOriginalInvestment(e.target.value)}
+              placeholder="10000000"
+              className="h-11 w-full rounded-lg border bg-card px-3 text-sm"
+            />
           </div>
-        )}
-
-        {step === 2 && p && (
-          <div className="space-y-3">
-            <p className="text-sm text-foreground/80">
-              Rentang harga yang diizinkan: <b className="num text-navy">{formatRupiah(Math.ceil(p.outstanding * 0.8))}</b> –{" "}
-              <b className="num text-navy">{formatRupiah(p.outstanding)}</b>
-            </p>
-            <label className="flex h-11 items-center gap-2 rounded-lg border bg-card px-3 focus-within:border-gold/70">
-              <span className="text-sm font-semibold text-muted-foreground">Rp</span>
-              <input
-                inputMode="numeric"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                placeholder={formatRupiah(p.outstanding).replace("Rp", "").trim()}
-                className="num w-full bg-transparent font-semibold text-navy outline-none"
-              />
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-navy">
+              Sisa Pokok (Rp)
             </label>
-            {value > 0 && (
-              <p className="text-xs text-muted-foreground">
-                {((value / p.outstanding) * 100).toFixed(1)}% dari sisa pokok
-              </p>
-            )}
-            {err && <p className="text-sm font-medium text-destructive">{err}</p>}
-            <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Catatan untuk calon pembeli (opsional)" />
+            <input
+              inputMode="numeric"
+              value={outstanding}
+              onChange={(e) => setOutstanding(e.target.value)}
+              placeholder="8000000"
+              className="h-11 w-full rounded-lg border bg-card px-3 text-sm"
+            />
           </div>
-        )}
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-navy">
+              Imbal Hasil (% p.a.)
+            </label>
+            <input
+              type="number"
+              value={returnRate}
+              onChange={(e) => setReturnRate(e.target.value)}
+              placeholder="12"
+              className="h-11 w-full rounded-lg border bg-card px-3 text-sm"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-navy">
+              Total Tenor (bulan)
+            </label>
+            <input
+              type="number"
+              value={tenorTotal}
+              onChange={(e) => setTenorTotal(e.target.value)}
+              placeholder="12"
+              className="h-11 w-full rounded-lg border bg-card px-3 text-sm"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-navy">
+              Sisa Tenor (bulan)
+            </label>
+            <input
+              type="number"
+              value={tenorRemaining}
+              onChange={(e) => setTenorRemaining(e.target.value)}
+              placeholder="8"
+              className="h-11 w-full rounded-lg border bg-card px-3 text-sm"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-navy">
+              Status Pembayaran
+            </label>
+            <select
+              value={paymentStatus}
+              onChange={(e) => setPaymentStatus(e.target.value as "Lancar" | "Dalam Perhatian")}
+              className="h-11 w-full rounded-lg border bg-card px-3 text-sm"
+            >
+              <option value="Lancar">Lancar</option>
+             <option value="Dalam Perhatian">Dalam Perhatian</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-navy">
+              Grade
+            </label>
+            <select
+              value={grade}
+              onChange={(e) => setGrade(e.target.value as "A" | "A-" | "B+" | "B")}
+              className="h-11 w-full rounded-lg border bg-card px-3 text-sm"
+            >
+              <option value="A">A</option>
+<option value="A-">A-</option>
+<option value="B+">B+</option>
+<option value="B">B</option>
+            </select>
+          </div>
+        </div>
+      </>
+    )}
+  </div>
+)}
 
-        {step === 3 && p && (
-          <div className="space-y-3 rounded-xl border p-4">
-            <KeyValue label="Investasi" value={p.title} />
-            <KeyValue label="Sisa Pokok" value={formatRupiah(p.outstanding)} />
-            <KeyValue label="Harga Take-Over" value={<span className="font-bold text-gold-dark">{formatRupiah(value)}</span>} />
-            <KeyValue label="Diskon untuk Pembeli" value={formatRupiah(p.outstanding - value)} />
-            {note.trim() && <KeyValue label="Catatan" value={note.trim()} />}
-            <p className="text-xs text-muted-foreground">Setelah diajukan, mitra platform memverifikasi penawaran sebelum tampil di Marketplace.</p>
-          </div>
-        )}
 
-        {step === 4 && (
-          <div className="flex flex-col items-center gap-3 py-6 text-center">
-            <div className="grid size-14 place-items-center rounded-2xl bg-beige text-gold"><ClipboardCheck className="size-7" /></div>
-            <p className="text-lg font-bold text-navy">Penawaran diajukan</p>
-            <p className="max-w-sm text-sm text-foreground/75">Status kini “Dalam Verifikasi”. Anda akan diberi notifikasi saat penawaran dipublikasikan.</p>
-            <Button variant="gold" onClick={() => reset(false)}>Selesai</Button>
-          </div>
-        )}
+       
+{step === 1 && (
+  <div className="space-y-4">
+    <div className="grid gap-3 rounded-xl border p-4 sm:grid-cols-2">
+      <KeyValue label="Nama Investasi" value={title} />
+      <KeyValue
+        label="Mitra"
+        value={partnerName(s, partnerId)}
+      />
+      <KeyValue label="Instrumen" value={instrument} />
+      <KeyValue
+        label="Investasi Awal"
+        value={formatRupiah(parseRupiah(originalInvestment))}
+      />
+      <KeyValue
+        label="Sisa Pokok"
+        value={formatRupiah(outstandingValue)}
+      />
+      <KeyValue
+        label="Imbal Hasil"
+        value={`${returnRate}% p.a.`}
+      />
+      <KeyValue
+        label="Total Tenor"
+        value={`${tenorTotal} bulan`}
+      />
+      <KeyValue
+        label="Sisa Tenor"
+        value={`${tenorRemaining} bulan`}
+      />
+      <KeyValue label="Status Pembayaran" value={paymentStatus} />
+      <KeyValue label="Grade" value={grade} />
+    </div>
 
-        {step < 4 && (
-          <div className="flex flex-wrap justify-between gap-2 border-t pt-4">
-            <Button variant="ghost" onClick={() => (step === 0 ? reset(false) : setStep(step - 1))}>
-              {step === 0 ? "Batal" : "Kembali"}
-            </Button>
-            <div className="flex gap-2">
-              {step >= 2 && <Button variant="goldOutline" onClick={() => finish(true)}>Simpan Draft</Button>}
-              {step < 3 ? (
-                <Button variant="gold" disabled={(step === 0 && !p) || (step === 1 && !confirmed)} onClick={next}>Lanjut</Button>
-              ) : (
-                <Button variant="gold" disabled={!approved} title={!approved ? "Aksi transaksi tersedia setelah KYC disetujui." : undefined} onClick={() => finish(false)}>Ajukan Verifikasi</Button>
-              )}
-            </div>
-          </div>
-        )}
+    <label className="flex items-start gap-2 text-sm text-foreground/80">
+      <input
+        type="checkbox"
+        className="mt-0.5 accent-gold"
+        checked={confirmed}
+        onChange={(e) => setConfirmed(e.target.checked)}
+      />
+      Saya mengonfirmasi data posisi investasi di atas sesuai dengan catatan di platform mitra.
+    </label>
+  </div>
+)}
+
+        
+{step === 2 && (
+  <div className="space-y-3">
+    <p className="text-sm text-foreground/80">
+      Rentang harga yang diizinkan:{" "}
+      <b className="num text-navy">
+        {formatRupiah(Math.ceil(outstandingValue * 0.8))}
+      </b>
+      {" – "}
+      <b className="num text-navy">
+        {formatRupiah(outstandingValue)}
+      </b>
+    </p>
+
+    <label className="flex h-11 items-center gap-2 rounded-lg border bg-card px-3 focus-within:border-gold/70">
+      <span className="text-sm font-semibold text-muted-foreground">Rp</span>
+      <input
+        inputMode="numeric"
+        value={price}
+        onChange={(e) => setPrice(e.target.value)}
+        placeholder={formatRupiah(outstandingValue).replace("Rp", "").trim()}
+        className="num w-full bg-transparent font-semibold text-navy outline-none"
+      />
+    </label>
+
+    {value > 0 && outstandingValue > 0 && (
+      <p className="text-xs text-muted-foreground">
+        {((value / outstandingValue) * 100).toFixed(1)}% dari sisa pokok
+      </p>
+    )}
+
+    {err && (
+      <p className="text-sm font-medium text-destructive">{err}</p>
+    )}
+
+    <Textarea
+      value={note}
+      onChange={(e) => setNote(e.target.value)}
+      placeholder="Catatan untuk calon pembeli (opsional)"
+    />
+  </div>
+)}
+
+        
+{step === 3 && (
+  <div className="space-y-3 rounded-xl border p-4">
+    <KeyValue label="Investasi" value={title} />
+    <KeyValue label="Mitra" value={partnerName(s, partnerId)} />
+    <KeyValue label="Instrumen" value={instrument} />
+    <KeyValue
+      label="Investasi Awal"
+      value={formatRupiah(parseRupiah(originalInvestment))}
+    />
+    <KeyValue
+      label="Sisa Pokok"
+      value={formatRupiah(outstandingValue)}
+    />
+    <KeyValue
+      label="Harga Take-Over"
+      value={
+        <span className="font-bold text-gold-dark">
+          {formatRupiah(value)}
+        </span>
+      }
+    />
+    <KeyValue
+      label="Diskon untuk Pembeli"
+      value={formatRupiah(outstandingValue - value)}
+    />
+    {note.trim() && (
+      <KeyValue label="Catatan" value={note.trim()} />
+    )}
+    <p className="text-xs text-muted-foreground">
+      Setelah diajukan, mitra platform memverifikasi penawaran sebelum tampil di Marketplace.
+    </p>
+  </div>
+)}
+
+        
+{step < 4 && (
+  <div className="flex flex-wrap justify-between gap-2 border-t pt-4">
+    <Button
+      variant="ghost"
+      onClick={() => (step === 0 ? reset(false) : setStep(step - 1))}
+    >
+      {step === 0 ? "Batal" : "Kembali"}
+    </Button>
+
+    <div className="flex gap-2">
+      {step >= 2 && (
+        <Button variant="goldOutline" onClick={() => finish(true)}>
+          Simpan Draft
+        </Button>
+      )}
+
+      {step < 3 ? (
+        <Button
+          variant="gold"
+          disabled={
+            (step === 0 && (!partnerId || !title.trim())) ||
+            (step === 1 && !confirmed)
+          }
+          onClick={next}
+        >
+          Lanjut
+        </Button>
+      ) : (
+        <Button
+          variant="gold"
+          disabled={!approved}
+          title={!approved ? "Aksi transaksi tersedia setelah KYC disetujui." : undefined}
+          onClick={() => finish(false)}
+        >
+          Ajukan Verifikasi
+        </Button>
+      )}
+    </div>
+  </div>
+)}
       </DialogContent>
     </Dialog>
   );

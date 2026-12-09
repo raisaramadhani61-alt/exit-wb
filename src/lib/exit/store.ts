@@ -619,16 +619,98 @@ export function createOffer(input: OfferInput, asDraft: boolean): string | null 
   });
   return id;
 }
+interface ManualOfferInput {
+  title: string;
+  instrument: Offer["instrument"];
+  partnerId: string;
+  originalInvestment: number;
+  outstanding: number;
+  askingPrice: number;
+  tenorRemaining: number;
+  image: NonNullable<Offer["image"]>;
+  sector: NonNullable<Offer["sector"]>;
+  location: string;
+  returnRate: number;
+  tenorTotal: number;
+  paymentStatus: NonNullable<Offer["paymentStatus"]>;
+  grade: NonNullable<Offer["grade"]>;
+  note?: string;
+}
+
+export function createManualOffer(
+  input: ManualOfferInput,
+  asDraft: boolean,
+): string {
+  const id = uid("of");
+
+  set((s) => {
+    const offer: Offer = {
+      id,
+      positionId: null,
+      title: input.title,
+      instrument: input.instrument,
+      partnerId: input.partnerId,
+      originalInvestment: input.originalInvestment,
+      outstanding: input.outstanding,
+      askingPrice: input.askingPrice,
+      tenorRemaining: input.tenorRemaining,
+      image: input.image,
+      sector: input.sector,
+      location: input.location,
+      returnRate: input.returnRate,
+      tenorTotal: input.tenorTotal,
+      paymentStatus: input.paymentStatus,
+      grade: input.grade,
+      status: asDraft ? "Draft" : "Dalam Verifikasi",
+      createdAt: now(),
+      note: input.note,
+    };
+
+    let next: ExitState = {
+      ...s,
+      offers: [offer, ...s.offers],
+      activities: [
+        activity({
+          category: "Penawaran",
+          title: asDraft
+            ? "Draft Penawaran Disimpan"
+            : "Penawaran Diajukan untuk Verifikasi",
+          project: offer.title,
+          ref: makeRef("OFR"),
+          status: asDraft ? "Menunggu" : "Diproses",
+          amount: offer.askingPrice,
+        }),
+        ...s.activities,
+      ],
+    };
+
+    if (!asDraft) {
+      next = schedule(next, "offer.verify", id, DELAYS.verify);
+    }
+
+    return next;
+  });
+
+  return id;
+}
 
 export function submitDraftOffer(offerId: string) {
   set((s) => {
     const o = s.offers.find((x) => x.id === offerId);
     if (!o || o.status !== "Draft") return s;
-    const p = s.positions.find((x) => x.id === o.positionId);
-    if (!p || !isPositionEligible(p, s.offers).ok) return s;
+
+    // Draft dari Portfolio tetap wajib lolos validasi posisi.
+    if (o.positionId !== null) {
+      const p = s.positions.find((x) => x.id === o.positionId);
+      if (!p || !isPositionEligible(p, s.offers).ok) return s;
+    }
+
     let next: ExitState = {
       ...s,
-      offers: patch(s.offers, offerId, { status: "Dalam Verifikasi", createdAt: now() }),
+      offers: patch(s.offers, offerId, {
+        status: "Dalam Verifikasi",
+        createdAt: now(),
+      }),
       activities: [
         activity({
           category: "Penawaran",
@@ -641,6 +723,7 @@ export function submitDraftOffer(offerId: string) {
         ...s.activities,
       ],
     };
+
     next = schedule(next, "offer.verify", offerId, DELAYS.verify);
     return next;
   });
@@ -680,74 +763,109 @@ const BUYER_NAMES = ["Andi Pratama", "Putri Anggraini", "Bayu Saputra", "Citra M
 
 function handle(s: ExitState, item: Scheduled): ExitState {
   switch (item.type) {
-    case "offer.verify": {
-      const o = s.offers.find((x) => x.id === item.targetId);
-      if (!o || o.status !== "Dalam Verifikasi") return s;
-      const p = s.positions.find((x) => x.id === o.positionId);
-      if (!p) return s;
-      const listingId = uid("mk-mine");
-      const base = s.listings.find((l) => l.title === p.title && !l.mine);
-      const listing: Listing = {
-        id: listingId,
-        title: p.title,
-        image: p.image,
-        gallery: [p.image],
-        instrument: p.instrument,
-        partnerId: p.partnerId,
-        sector: p.sector,
-        location: p.location,
-        issuer: base?.issuer ?? `Penerbit ${p.title}`,
-        issuerDescription:
-          base?.issuerDescription ?? `Penerbit terverifikasi oleh mitra platform di sektor ${p.sector.toLowerCase()}.`,
-        transferPrice: o.askingPrice,
-        remainingPrincipal: p.outstanding,
-        originalInvestment: p.invested,
-        returnRate: p.returnRate,
-        tenorTotal: p.tenorTotal,
-        tenorRemaining: p.tenorRemaining,
-        grade: p.grade,
-        riskLevel: "Sedang",
-        paymentStatus: p.paymentStatus,
-        sellerName: s.user.name,
-        sellerSince: s.user.memberSince.slice(0, 4),
-        listedAt: now(),
-        status: "Tersedia",
-        description: o.note || `Posisi ${p.instrument === "P2P" ? "P2P Lending" : "SCF"} terverifikasi milik investor EXIT.`,
-        useOfFunds: "Sesuai perjanjian pendanaan awal dengan mitra platform.",
-        collateral: "Sesuai perjanjian pendanaan awal dengan mitra platform.",
-        paidInstallments: p.tenorTotal - p.tenorRemaining,
-        totalInstallments: p.tenorTotal,
-        nextPaymentDate: p.nextPaymentDate,
-        mine: true,
-        myOfferId: o.id,
-      };
-      let next: ExitState = {
-        ...s,
-        offers: patch(s.offers, o.id, { status: "Dipublikasikan", listingId }),
-        listings: [listing, ...s.listings],
-        activities: [
-          activity({
-            category: "Verifikasi",
-            title: "Posisi Terverifikasi EXIT",
-            project: o.title,
-            ref: makeRef("VRF"),
-            status: "Selesai",
-          }),
-          activity({
-            category: "Penawaran",
-            title: "Penawaran Dipublikasikan",
-            project: o.title,
-            ref: makeRef("OFR"),
-            status: "Selesai",
-            amount: o.askingPrice,
-          }),
-          ...s.activities,
-        ],
-      };
-      next = notify(next, "Penawaran dipublikasikan", `${o.title} kini tampil di Marketplace.`, "/offers");
-      next = schedule(next, "offer.incomingRequest", o.id, DELAYS.incoming);
-      return next;
-    }
+    
+case "offer.verify": {
+  const o = s.offers.find((x) => x.id === item.targetId);
+  if (!o || o.status !== "Dalam Verifikasi") return s;
+
+  const p = o.positionId
+    ? s.positions.find((x) => x.id === o.positionId)
+    : undefined;
+
+  if (o.positionId && !p) return s;
+
+  const image = p?.image ?? o.image ?? "apartment";
+  const sector = p?.sector ?? o.sector ?? "UMKM";
+  const location = p?.location ?? o.location ?? "Indonesia";
+  const outstanding = p?.outstanding ?? o.outstanding;
+  const invested = p?.invested ?? o.originalInvestment;
+  const returnRate = p?.returnRate ?? o.returnRate ?? 0;
+  const tenorTotal = p?.tenorTotal ?? o.tenorTotal ?? o.tenorRemaining;
+  const tenorRemaining = p?.tenorRemaining ?? o.tenorRemaining;
+  const paymentStatus = p?.paymentStatus ?? o.paymentStatus ?? "Lancar";
+  const grade = p?.grade ?? o.grade ?? "B";
+
+  const listingId = uid("mk-mine");
+  const base = s.listings.find((l) => l.title === o.title && !l.mine);
+
+  const listing: Listing = {
+    id: listingId,
+    title: o.title,
+    image,
+    gallery: [image],
+    instrument: o.instrument,
+    partnerId: o.partnerId,
+    sector,
+    location,
+    issuer: base?.issuer ?? `Penerbit ${o.title}`,
+    issuerDescription:
+      base?.issuerDescription ??
+      `Penerbit terverifikasi oleh mitra platform di sektor ${sector.toLowerCase()}.`,
+    transferPrice: o.askingPrice,
+    remainingPrincipal: outstanding,
+    originalInvestment: invested,
+    returnRate,
+    tenorTotal,
+    tenorRemaining,
+    grade,
+    riskLevel: "Sedang",
+    paymentStatus,
+    sellerName: s.user.name,
+    sellerSince: s.user.memberSince.slice(0, 4),
+    listedAt: now(),
+    status: "Tersedia",
+    description:
+      o.note ||
+      `Posisi ${o.instrument === "P2P" ? "P2P Lending" : "SCF"} terverifikasi milik investor EXIT.`,
+    useOfFunds:
+      base?.useOfFunds ??
+      "Sesuai perjanjian pendanaan awal dengan mitra platform.",
+    collateral:
+      base?.collateral ??
+      "Sesuai perjanjian pendanaan awal dengan mitra platform.",
+    paidInstallments: Math.max(0, tenorTotal - tenorRemaining),
+    totalInstallments: tenorTotal,
+    nextPaymentDate: p?.nextPaymentDate ?? now(),
+    mine: true,
+    myOfferId: o.id,
+  };
+
+  let next: ExitState = {
+    ...s,
+    offers: patch(s.offers, o.id, {
+      status: "Dipublikasikan",
+      listingId,
+    }),
+    listings: [listing, ...s.listings],
+    activities: [
+      activity({
+        category: "Verifikasi",
+        title: "Posisi Terverifikasi EXIT",
+        project: o.title,
+        ref: makeRef("VRF"),
+        status: "Selesai",
+      }),
+      activity({
+        category: "Penawaran",
+        title: "Penawaran Dipublikasikan",
+        project: o.title,
+        ref: makeRef("OFR"),
+        status: "Selesai",
+        amount: o.askingPrice,
+      }),
+      ...s.activities,
+    ],
+  };
+
+  next = notify(
+    next,
+    "Penawaran dipublikasikan",
+    `${o.title} kini tampil di Marketplace.`,
+    "/offers",
+  );
+  next = schedule(next, "offer.incomingRequest", o.id, DELAYS.incoming);
+  return next;
+}
     case "offer.incomingRequest": {
       const o = s.offers.find((x) => x.id === item.targetId);
       if (!o || o.status !== "Dipublikasikan") return s;
