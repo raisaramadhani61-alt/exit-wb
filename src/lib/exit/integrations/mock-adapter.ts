@@ -10,11 +10,19 @@ import type {
 } from "./types";
 
 const STORAGE_KEY = "exit_sim_partner_state";
-const VERIFICATION_DELAY_MS = 2_500;
+const PARTNERSIDE_STORAGE_KEY = "exit_sim_partnerside";
+const PARTNER_VERIFICATION_DELAY_MS = 3_000;
 
 interface StoredPartnerAccount extends PartnerAccount {
   pendingSince: string | null;
 }
+
+interface PartnerSideRegistration {
+  registeredAt: string;
+  verifiedAt: string | null;
+}
+
+type PartnerSideState = Record<string, PartnerSideRegistration>;
 
 interface SimulationState {
   accounts: StoredPartnerAccount[];
@@ -27,10 +35,20 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isSimulationState(value: unknown): value is SimulationState {
   return (
-    isRecord(value) &&
-    Array.isArray(value["accounts"]) &&
-    Array.isArray(value["transactions"])
+    isRecord(value) && Array.isArray(value["accounts"]) && Array.isArray(value["transactions"])
   );
+}
+
+function isPartnerSideRegistration(value: unknown): value is PartnerSideRegistration {
+  return (
+    isRecord(value) &&
+    typeof value["registeredAt"] === "string" &&
+    (value["verifiedAt"] === null || typeof value["verifiedAt"] === "string")
+  );
+}
+
+function isPartnerSideState(value: unknown): value is PartnerSideState {
+  return isRecord(value) && Object.values(value).every(isPartnerSideRegistration);
 }
 
 function readState(): SimulationState {
@@ -44,8 +62,23 @@ function readState(): SimulationState {
   return parsed;
 }
 
+function readPartnerSide(): PartnerSideState {
+  const serialized = window.localStorage.getItem(PARTNERSIDE_STORAGE_KEY);
+  if (serialized === null) return {};
+
+  const parsed: unknown = JSON.parse(serialized);
+  if (!isPartnerSideState(parsed)) {
+    throw new Error("Data simulasi sisi mitra tidak valid.");
+  }
+  return parsed;
+}
+
 function writeState(state: SimulationState): void {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function writePartnerSide(state: PartnerSideState): void {
+  window.localStorage.setItem(PARTNERSIDE_STORAGE_KEY, JSON.stringify(state));
 }
 
 function timestamp(): string {
@@ -78,11 +111,7 @@ function findAccount(
   );
 }
 
-function createAccount(
-  partnerId: string,
-  investorId: string,
-  now: string,
-): StoredPartnerAccount {
+function createAccount(partnerId: string, investorId: string, now: string): StoredPartnerAccount {
   return {
     id: `sim-account-${partnerId}-${investorId}`,
     partnerId,
@@ -97,33 +126,26 @@ function createAccount(
   };
 }
 
-function scheduleVerificationCompletion(
+function schedulePartnerSideVerification(
   partnerId: string,
-  investorId: string,
-  pendingSince: string,
+  registration: PartnerSideRegistration,
 ): void {
-  const elapsed = Date.now() - Date.parse(pendingSince);
-  const remaining = Math.max(0, VERIFICATION_DELAY_MS - elapsed);
+  const elapsed = Date.now() - Date.parse(registration.registeredAt);
+  const remaining = Math.max(0, PARTNER_VERIFICATION_DELAY_MS - elapsed);
 
   window.setTimeout(() => {
-    const state = readState();
-    const account = findAccount(state, partnerId, investorId);
+    const state = readPartnerSide();
+    const currentRegistration = state[partnerId];
     if (
-      !account ||
-      account.connectionStatus !== "pending_verification" ||
-      account.pendingSince !== pendingSince
+      !currentRegistration ||
+      currentRegistration.registeredAt !== registration.registeredAt ||
+      currentRegistration.verifiedAt !== null
     ) {
       return;
     }
 
-    const now = timestamp();
-    account.connectionStatus = "connected";
-    account.verificationStatus = "verified";
-    account.linkedAt = now;
-    account.lastVerifiedAt = now;
-    account.lastSyncedAt = now;
-    account.pendingSince = null;
-    writeState(state);
+    state[partnerId] = { ...currentRegistration, verifiedAt: timestamp() };
+    writePartnerSide(state);
   }, remaining);
 }
 
@@ -148,10 +170,56 @@ function positionFor(partnerId: string, lastSyncedAt: string): PartnerPosition |
   };
 }
 
+export function registerSimulatedPartnerSide(
+  partnerId: string,
+): PartnerAdapterResult<PartnerSideRegistration> {
+  const unavailable = unavailableInProduction<PartnerSideRegistration>();
+  if (unavailable) return unavailable;
+  if (!findPartner(partnerId)) return unsupported("Mitra tidak ditemukan.");
+
+  const registration = { registeredAt: timestamp(), verifiedAt: null };
+  const state = readPartnerSide();
+  state[partnerId] = registration;
+  writePartnerSide(state);
+  schedulePartnerSideVerification(partnerId, registration);
+
+  return success(registration);
+}
+
+export function disconnectSimulatedPartnerAccount(
+  partnerId: string,
+  investorId: string,
+): PartnerAdapterResult<PartnerAccount> {
+  const unavailable = unavailableInProduction<PartnerAccount>();
+  if (unavailable) return unavailable;
+  if (!findPartner(partnerId)) return unsupported("Mitra tidak ditemukan.");
+
+  const now = timestamp();
+  const state = readState();
+  let account = findAccount(state, partnerId, investorId);
+  if (!account) {
+    account = createAccount(partnerId, investorId, now);
+    state.accounts.push(account);
+  }
+  account.connectionStatus = "disconnected";
+  account.verificationStatus = "not_started";
+  account.linkedAt = null;
+  account.lastVerifiedAt = null;
+  account.lastSyncedAt = now;
+  account.consentStatus = "revoked";
+  account.pendingSince = null;
+  writeState(state);
+
+  const partnerSide = readPartnerSide();
+  delete partnerSide[partnerId];
+  writePartnerSide(partnerSide);
+
+  const { pendingSince: _pendingSince, ...publicAccount } = account;
+  return success(publicAccount, now);
+}
+
 function unavailableInProduction<T>(): PartnerAdapterResult<T> | null {
-  return isProduction()
-    ? unsupported("Integrasi mitra belum tersedia")
-    : null;
+  return isProduction() ? unsupported("Integrasi mitra belum tersedia") : null;
 }
 
 export const mockPartnerAdapter: PartnerAdapter = {
@@ -172,36 +240,49 @@ export const mockPartnerAdapter: PartnerAdapter = {
     return success(`/mitra-simulasi/${partnerId}`);
   },
 
-  async verifyPartnerAccount(
-    partnerId,
-    investorId,
-  ): Promise<PartnerAdapterResult<PartnerAccount>> {
+  async verifyPartnerAccount(partnerId, investorId): Promise<PartnerAdapterResult<PartnerAccount>> {
     const unavailable = unavailableInProduction<PartnerAccount>();
     if (unavailable) return unavailable;
     if (!findPartner(partnerId)) return unsupported("Mitra tidak ditemukan.");
 
     const now = timestamp();
+    const partnerSide = readPartnerSide();
+    let registration = partnerSide[partnerId];
+    if (registration && registration.verifiedAt === null) {
+      schedulePartnerSideVerification(partnerId, registration);
+      if (Date.now() - Date.parse(registration.registeredAt) >= PARTNER_VERIFICATION_DELAY_MS) {
+        registration = { ...registration, verifiedAt: now };
+        partnerSide[partnerId] = registration;
+        writePartnerSide(partnerSide);
+      }
+    }
+
     const state = readState();
     let account = findAccount(state, partnerId, investorId);
     if (!account) {
       account = createAccount(partnerId, investorId, now);
       state.accounts.push(account);
-    } else if (account.connectionStatus === "registration_required") {
-      account.connectionStatus = "pending_verification";
-      account.verificationStatus = "pending";
-      account.pendingSince = now;
-      account.lastSyncedAt = now;
-    } else {
-      account.lastSyncedAt = now;
     }
 
+    const disconnected = account.connectionStatus === "disconnected";
+    account.connectionStatus = !registration
+      ? disconnected
+        ? "disconnected"
+        : "registration_required"
+      : registration.verifiedAt
+        ? "connected"
+        : "pending_verification";
+    account.verificationStatus = !registration
+      ? "not_started"
+      : registration.verifiedAt
+        ? "verified"
+        : "pending";
+    account.linkedAt = registration?.verifiedAt ?? null;
+    account.lastVerifiedAt = registration?.verifiedAt ?? null;
+    account.lastSyncedAt = now;
+    account.pendingSince = registration?.verifiedAt ? null : (registration?.registeredAt ?? null);
+    if (registration) account.consentStatus = "granted";
     writeState(state);
-    if (
-      account.connectionStatus === "pending_verification" &&
-      account.pendingSince !== null
-    ) {
-      scheduleVerificationCompletion(partnerId, investorId, account.pendingSince);
-    }
     const { pendingSince: _pendingSince, ...publicAccount } = account;
     return success(publicAccount, now);
   },

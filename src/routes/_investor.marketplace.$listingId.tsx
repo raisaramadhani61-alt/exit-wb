@@ -13,6 +13,7 @@ import {
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/exit/AppHeader";
+import { PartnerAccountGate } from "@/components/exit/PartnerAccountGate";
 import {
   InstrumentBadge,
   KeyValue,
@@ -39,6 +40,7 @@ import { MATCH_LABEL, matchLevel, matchReasons } from "@/lib/exit/matching";
 import { buildRisk } from "@/lib/exit/risk";
 import { INSTRUMENT_LABEL, listingMatch } from "@/lib/exit/selectors";
 import { submitTakeoverRequest, toggleFavorite, useExit } from "@/lib/exit/store";
+import { usePartnerAccount } from "@/lib/exit/integrations/use-partner-account";
 import { seedListings } from "@/lib/exit/seed";
 import { cn } from "@/lib/utils";
 import { useKycStatus } from "@/lib/kyc";
@@ -81,6 +83,7 @@ function ListingDetail() {
   const navigate = useNavigate();
   const kyc = useKycStatus();
   const l = s.listings.find((x) => x.id === listingId);
+  const partnerAcc = usePartnerAccount(l?.partnerId ?? "");
   const [img, setImg] = useState(0);
   const [open, setOpen] = useState(false);
   const [price, setPrice] = useState("");
@@ -113,7 +116,7 @@ function ListingDetail() {
   };
 
   const submit = () => {
-    if (!kyc.approved) return;
+    if (!kyc.approved || !partnerAcc.connected) return;
     const value = parseRupiah(price);
     if (value < l.transferPrice * 0.8) {
       setErr(`Harga minimal ${formatRupiah(Math.ceil(l.transferPrice * 0.8))} (80% dari harga penawaran).`);
@@ -465,11 +468,23 @@ function ListingDetail() {
               Simulasi prototipe — tidak ada transaksi atau pembayaran nyata yang diproses.
             </p>
           </div>
+          <PartnerAccountGate partnerId={l.partnerId} />
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>
               Batal
             </Button>
-            <Button variant="gold" onClick={submit} disabled={!kyc.approved} title={!kyc.approved ? "Aksi transaksi tersedia setelah KYC disetujui." : undefined}>
+            <Button
+              variant="gold"
+              onClick={submit}
+              disabled={!kyc.approved || !partnerAcc.connected}
+              title={
+                !kyc.approved
+                  ? "Aksi transaksi tersedia setelah KYC disetujui."
+                  : !partnerAcc.connected
+                    ? `Selesaikan registrasi di ${partner?.name ?? "mitra"} terlebih dahulu.`
+                    : undefined
+              }
+            >
               Kirim Permintaan
             </Button>
           </DialogFooter>
