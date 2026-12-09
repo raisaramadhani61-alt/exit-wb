@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { makeRef } from "./format";
 import { BUYER_TX_STEPS, SELLER_TX_STEPS, STATE_VERSION, createSeedState } from "./seed";
+import { partnerAllowsAdvance } from "./integrations/partner-transactions";
 import type {
   Activity,
   ExitState,
@@ -35,8 +36,12 @@ function load(): ExitState {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return createSeedState();
     const parsed = JSON.parse(raw) as ExitState;
-    if (parsed.version !== STATE_VERSION) return createSeedState();
-    return parsed;
+   if (parsed.version !== STATE_VERSION) return createSeedState();
+
+return {
+  ...parsed,
+  partners: createSeedState().partners,
+};
   } catch {
     return createSeedState();
   }
@@ -533,6 +538,26 @@ export function payEscrow(requestId: string) {
   });
 }
 
+export function startPartnerTransactionProgress(requestId: string) {
+  set((s) => {
+    const request = s.requests.find((item) => item.id === requestId);
+    if (!request || request.status !== "Menunggu Pembayaran") return s;
+    if (s.scheduled.some((item) => item.type === "buyerTx.advance" && item.targetId === requestId)) {
+      return s;
+    }
+
+    const next = request.transaction
+      ? s
+      : {
+          ...s,
+          requests: patch(s.requests, requestId, {
+            transaction: { step: 0, escrowRef: "", virtualAccount: "" },
+          }),
+        };
+    return schedule(next, "buyerTx.advance", requestId, DELAYS.txStep);
+  });
+}
+
 /* ------------------------------------------------------------------ offers (seller) */
 
 export interface OfferInput {
@@ -842,8 +867,18 @@ function handle(s: ExitState, item: Scheduled): ExitState {
     case "buyerTx.advance": {
       const r = s.requests.find((x) => x.id === item.targetId);
       if (!r?.transaction || r.status !== "Menunggu Pembayaran") return s;
-      const step = r.transaction.step + 1;
       const last = BUYER_TX_STEPS.length - 1;
+      if (
+        !Number.isInteger(r.transaction.step) ||
+        r.transaction.step < 0 ||
+        r.transaction.step >= last
+      ) {
+        return s;
+      }
+      const step = r.transaction.step + 1;
+      if (!partnerAllowsAdvance(r.id, step, BUYER_TX_STEPS.length)) {
+        return schedule(s, "buyerTx.advance", r.id, 2_000);
+      }
       if (step < last) {
         const next: ExitState = {
           ...s,
@@ -891,14 +926,6 @@ function handle(s: ExitState, item: Scheduled): ExitState {
             status: "Selesai",
             amount: price,
           }),
-          activity({
-            category: "Pembayaran",
-            title: "Settlement Escrow Dikonfirmasi",
-            project: r.title,
-            ref: r.transaction.escrowRef,
-            status: "Selesai",
-            amount: price,
-          }),
           ...s.activities,
         ],
       };
@@ -908,26 +935,28 @@ function handle(s: ExitState, item: Scheduled): ExitState {
     case "sellerTx.advance": {
       const o = s.offers.find((x) => x.id === item.targetId);
       if (!o?.transaction || o.status !== "Dalam Negosiasi") return s;
-      const step = o.transaction.step + 1;
+      if (!o.listingId) return s;
+      const request = s.requests.find(
+        (candidate) => candidate.listingId === o.listingId && candidate.partnerId === o.partnerId,
+      );
+      if (!request) return s;
       const last = SELLER_TX_STEPS.length - 1;
+      if (
+        !Number.isInteger(o.transaction.step) ||
+        o.transaction.step < 0 ||
+        o.transaction.step >= last
+      ) {
+        return s;
+      }
+      const step = o.transaction.step + 1;
+      if (!partnerAllowsAdvance(request.id, step, SELLER_TX_STEPS.length)) {
+        return schedule(s, "sellerTx.advance", o.id, 2_000);
+      }
       if (step < last) {
-        let next: ExitState = { ...s, offers: patch(s.offers, o.id, { transaction: { ...o.transaction, step } }) };
-        if (step === 1) {
-          next = {
-            ...next,
-            activities: [
-              activity({
-                category: "Pembayaran",
-                title: "Pembayaran Pembeli Masuk Escrow",
-                project: o.title,
-                ref: o.transaction.escrowRef,
-                status: "Selesai",
-                amount: o.transaction.agreedPrice,
-              }),
-              ...next.activities,
-            ],
-          };
-        }
+        const next: ExitState = {
+          ...s,
+          offers: patch(s.offers, o.id, { transaction: { ...o.transaction, step } }),
+        };
         return schedule(next, "sellerTx.advance", o.id, DELAYS.txStep);
       }
       let next: ExitState = {
