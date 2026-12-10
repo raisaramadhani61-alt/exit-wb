@@ -37,9 +37,12 @@ function load(): ExitState {
     const parsed = JSON.parse(raw) as ExitState;
    if (parsed.version !== STATE_VERSION) return createSeedState();
 
+const freshSeed = createSeedState();
+
 return {
   ...parsed,
-  partners: createSeedState().partners,
+  partners: freshSeed.partners,
+  listings: freshSeed.listings,
 };
   } catch {
     return createSeedState();
