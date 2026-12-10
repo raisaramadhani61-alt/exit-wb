@@ -71,7 +71,8 @@ export function buildRisk(
       score: market,
       level: levelOf(market),
       description: SECTOR_MARKET[sector].text,
-      mitigation: "Diversifikasi pelanggan dan kontrak pembelian jangka menengah yang telah ditandatangani.",
+      mitigation:
+        "Diversifikasi pelanggan dan kontrak pembelian jangka menengah yang telah ditandatangani.",
     },
     {
       key: "liquidity",
@@ -79,7 +80,8 @@ export function buildRisk(
       score: liquidity,
       level: levelOf(liquidity),
       description: `Sisa tenor ${tenorRemaining} bulan. Semakin panjang tenor, semakin terbatas peluang untuk dialihkan kembali.`,
-      mitigation: "Posisi dapat ditawarkan kembali melalui marketplace EXIT setelah masa kepemilikan minimum.",
+      mitigation:
+        "Posisi dapat ditawarkan kembali melalui marketplace EXIT setelah masa kepemilikan minimum.",
     },
   ];
 

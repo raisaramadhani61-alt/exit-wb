@@ -1,14 +1,43 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, BadgeCheck, CalendarClock, CheckCircle2, MapPin, ShieldAlert, Tag } from "lucide-react";
+import {
+  ArrowLeft,
+  BadgeCheck,
+  CalendarClock,
+  CheckCircle2,
+  MapPin,
+  ShieldAlert,
+  Tag,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/exit/AppHeader";
-import { EmptyState, InstrumentBadge, KeyValue, Panel, PartnerMark, SimulationNote, StatusBadge, ToneBadge } from "@/components/exit/ui";
+import {
+  EmptyState,
+  InstrumentBadge,
+  KeyValue,
+  Panel,
+  PartnerMark,
+  SimulationNote,
+  StatusBadge,
+  ToneBadge,
+} from "@/components/exit/ui";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { formatDate, formatPercent, formatRupiah, parseRupiah } from "@/lib/exit/format";
 import { projectImage } from "@/lib/exit/images";
-import { ASKING_MIN_RATIO, daysUntil, paymentSchedule, validateAskingPrice } from "@/lib/exit/portfolio";
+import {
+  ASKING_MIN_RATIO,
+  daysUntil,
+  paymentSchedule,
+  validateAskingPrice,
+} from "@/lib/exit/portfolio";
 import { seedPositions } from "@/lib/exit/seed";
 import { INSTRUMENT_LABEL, partnerById } from "@/lib/exit/selectors";
 import { createOffer, isPositionEligible, useExit } from "@/lib/exit/store";
@@ -86,7 +115,12 @@ function PositionDetail() {
   const days = daysUntil(p.nextPaymentDate, now);
   const activities = s.activities.filter((a) => a.project === p.title).slice(0, 5);
   const nextIdx = schedule.findIndex((r) => r.state === "Berikutnya");
-  const visible = showAll ? schedule : schedule.slice(Math.max(0, (nextIdx < 0 ? schedule.length : nextIdx) - 2), (nextIdx < 0 ? schedule.length : nextIdx) + 3);
+  const visible = showAll
+    ? schedule
+    : schedule.slice(
+        Math.max(0, (nextIdx < 0 ? schedule.length : nextIdx) - 2),
+        (nextIdx < 0 ? schedule.length : nextIdx) + 3,
+      );
 
   const openOffer = () => {
     if (!kyc.approved) return;
@@ -100,10 +134,15 @@ function PositionDetail() {
     if (!kyc.approved) return;
     const value = parseRupiah(price);
     const v = validateAskingPrice(value, p.outstanding);
-    if (v?.startsWith("MIN:")) return setErr(`Harga minimal ${formatRupiah(Number(v.slice(4)))} (80% dari sisa pokok).`);
-    if (v?.startsWith("MAX:")) return setErr(`Harga tidak boleh melebihi sisa pokok ${formatRupiah(Number(v.slice(4)))}.`);
+    if (v?.startsWith("MIN:"))
+      return setErr(`Harga minimal ${formatRupiah(Number(v.slice(4)))} (80% dari sisa pokok).`);
+    if (v?.startsWith("MAX:"))
+      return setErr(`Harga tidak boleh melebihi sisa pokok ${formatRupiah(Number(v.slice(4)))}.`);
     if (v) return setErr(v);
-    const id = createOffer({ positionId: p.id, askingPrice: value, ...(note.trim() ? { note: note.trim() } : {}) }, false);
+    const id = createOffer(
+      { positionId: p.id, askingPrice: value, ...(note.trim() ? { note: note.trim() } : {}) },
+      false,
+    );
     setOpen(false);
     if (id) toast.success("Penawaran take-over diajukan dan sedang diverifikasi mitra.");
     else toast.error("Posisi ini belum memenuhi syarat untuk ditawarkan.");
@@ -113,7 +152,10 @@ function PositionDetail() {
     <>
       <AppHeader title="Detail Posisi" />
       <main className="space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <Link to="/portfolio" className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-dark">
+        <Link
+          to="/portfolio"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-dark"
+        >
           <ArrowLeft className="size-4" /> Kembali ke Portfolio
         </Link>
 
@@ -133,10 +175,14 @@ function PositionDetail() {
                 <div className="flex flex-col p-5">
                   <div className="flex flex-wrap items-center gap-2">
                     <InstrumentBadge instrument={p.instrument} />
-                    <span className="text-sm font-medium text-foreground/75">{INSTRUMENT_LABEL[p.instrument]}</span>
+                    <span className="text-sm font-medium text-foreground/75">
+                      {INSTRUMENT_LABEL[p.instrument]}
+                    </span>
                     <StatusBadge status={p.status} />
                   </div>
-                  <h1 className="mt-3 text-2xl font-extrabold leading-tight text-navy">{p.title}</h1>
+                  <h1 className="mt-3 text-2xl font-extrabold leading-tight text-navy">
+                    {p.title}
+                  </h1>
                   <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-foreground/75">
                     <span className="inline-flex items-center gap-1">
                       <MapPin className="size-4" /> {p.location}
@@ -149,7 +195,8 @@ function PositionDetail() {
                       <PartnerMark partner={partner} />
                       <div className="min-w-0">
                         <p className="flex items-center gap-1 text-sm font-bold text-navy">
-                          {partner.name} {partner.verified && <BadgeCheck className="size-4 text-success" />}
+                          {partner.name}{" "}
+                          {partner.verified && <BadgeCheck className="size-4 text-success" />}
                         </p>
                         <p className="text-xs text-muted-foreground">{partner.license}</p>
                       </div>
@@ -159,7 +206,10 @@ function PositionDetail() {
                     <KeyValue label="Investasi Awal" value={formatRupiah(p.invested)} />
                     <KeyValue label="Sisa Pokok" value={formatRupiah(p.outstanding)} />
                     <KeyValue label="Imbal Hasil" value={`${formatPercent(p.returnRate)} p.a.`} />
-                    <KeyValue label="Imbal Hasil Diterima" value={<span className="text-success">{formatRupiah(p.earned)}</span>} />
+                    <KeyValue
+                      label="Imbal Hasil Diterima"
+                      value={<span className="text-success">{formatRupiah(p.earned)}</span>}
+                    />
                     <KeyValue label="Mulai Investasi" value={formatDate(p.startedAt)} />
                     <KeyValue label="Diperoleh Melalui" value={p.acquiredVia} />
                   </div>
@@ -170,18 +220,30 @@ function PositionDetail() {
             <Panel title="Progres Tenor">
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <p className="num text-sm text-foreground/75">
-                  <span className="text-2xl font-extrabold text-navy">{paid}</span> dari {p.tenorTotal} angsuran dibayar
+                  <span className="text-2xl font-extrabold text-navy">{paid}</span> dari{" "}
+                  {p.tenorTotal} angsuran dibayar
                 </p>
-                <p className="num text-sm font-semibold text-navy">Sisa tenor {p.tenorRemaining} bulan</p>
+                <p className="num text-sm font-semibold text-navy">
+                  Sisa tenor {p.tenorRemaining} bulan
+                </p>
               </div>
               <div className="mt-3 h-2.5 rounded-full bg-muted">
-                <div className="h-full rounded-full bg-gold-gradient" style={{ width: `${progress}%` }} />
+                <div
+                  className="h-full rounded-full bg-gold-gradient"
+                  style={{ width: `${progress}%` }}
+                />
               </div>
               <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
                 <KeyValue label="Total Diterima" value={formatRupiah(received)} />
                 <KeyValue label="Pokok Kembali" value={formatRupiah(p.invested - p.outstanding)} />
-                <KeyValue label="Status Pembayaran" value={<StatusBadge status={p.paymentStatus} />} />
-                <KeyValue label="Verifikasi Mitra" value={<StatusBadge status={p.verified ? "Terverifikasi" : "Menunggu"} />} />
+                <KeyValue
+                  label="Status Pembayaran"
+                  value={<StatusBadge status={p.paymentStatus} />}
+                />
+                <KeyValue
+                  label="Verifikasi Mitra"
+                  value={<StatusBadge status={p.verified ? "Terverifikasi" : "Menunggu"} />}
+                />
               </div>
             </Panel>
 
@@ -189,7 +251,11 @@ function PositionDetail() {
               title="Jadwal Pembayaran"
               action={
                 schedule.length > 5 && (
-                  <button type="button" onClick={() => setShowAll((v) => !v)} className="text-sm font-semibold text-gold-dark hover:underline">
+                  <button
+                    type="button"
+                    onClick={() => setShowAll((v) => !v)}
+                    className="text-sm font-semibold text-gold-dark hover:underline"
+                  >
                     {showAll ? "Ringkas" : "Lihat Semua"}
                   </button>
                 )
@@ -211,9 +277,21 @@ function PositionDetail() {
                       <tr key={r.no} className={cn(r.state === "Berikutnya" && "bg-beige/50")}>
                         <td className="px-5 py-3 font-semibold text-navy">Ke-{r.no}</td>
                         <td className="px-3 py-3 text-foreground/80">{formatDate(r.date)}</td>
-                        <td className="num px-3 py-3 text-right font-semibold text-navy">{formatRupiah(r.amount)}</td>
+                        <td className="num px-3 py-3 text-right font-semibold text-navy">
+                          {formatRupiah(r.amount)}
+                        </td>
                         <td className="px-5 py-3 text-right">
-                          <ToneBadge tone={r.state === "Dibayar" ? "success" : r.state === "Berikutnya" ? "gold" : "neutral"}>{r.state}</ToneBadge>
+                          <ToneBadge
+                            tone={
+                              r.state === "Dibayar"
+                                ? "success"
+                                : r.state === "Berikutnya"
+                                  ? "gold"
+                                  : "neutral"
+                            }
+                          >
+                            {r.state}
+                          </ToneBadge>
                         </td>
                       </tr>
                     ))}
@@ -230,11 +308,19 @@ function PositionDetail() {
                   <p className="flex items-center gap-2 text-sm text-on-navy-muted">
                     <CalendarClock className="size-4" /> Pembayaran Berikutnya
                   </p>
-                  <p className="num mt-2 text-2xl font-extrabold">{formatRupiah(p.nextPaymentAmount, { spaced: true })}</p>
+                  <p className="num mt-2 text-2xl font-extrabold">
+                    {formatRupiah(p.nextPaymentAmount, { spaced: true })}
+                  </p>
                   <p className="mt-1 text-sm text-on-navy-muted">
                     {formatDate(p.nextPaymentDate)} ·{" "}
-                    <span className={cn("font-semibold", days < 0 ? "text-gold-light" : "text-on-navy")}>
-                      {days < 0 ? `Terlambat ${Math.abs(days)} hari` : days === 0 ? "Hari ini" : `${days} hari lagi`}
+                    <span
+                      className={cn("font-semibold", days < 0 ? "text-gold-light" : "text-on-navy")}
+                    >
+                      {days < 0
+                        ? `Terlambat ${Math.abs(days)} hari`
+                        : days === 0
+                          ? "Hari ini"
+                          : `${days} hari lagi`}
                     </span>
                   </p>
                 </div>
@@ -249,7 +335,9 @@ function PositionDetail() {
                     <StatusBadge status={offer.status} />
                   </div>
                   <KeyValue label="Harga Penawaran" value={formatRupiah(offer.askingPrice)} />
-                  <p className="text-xs text-muted-foreground">Diajukan {formatDate(offer.createdAt)}</p>
+                  <p className="text-xs text-muted-foreground">
+                    Diajukan {formatDate(offer.createdAt)}
+                  </p>
                   {offer.listingId && (
                     <Button variant="goldOutline" className="w-full" asChild>
                       <Link to="/marketplace/$listingId" params={{ listingId: offer.listingId }}>
@@ -264,7 +352,15 @@ function PositionDetail() {
                     <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
                     Posisi ini memenuhi syarat untuk dialihkan ke investor lain di Marketplace.
                   </p>
-                  <Button variant="gold" className="w-full" onClick={openOffer} disabled={!kyc.approved} title={!kyc.approved ? "Aksi transaksi tersedia setelah KYC disetujui." : undefined}>
+                  <Button
+                    variant="gold"
+                    className="w-full"
+                    onClick={openOffer}
+                    disabled={!kyc.approved}
+                    title={
+                      !kyc.approved ? "Aksi transaksi tersedia setelah KYC disetujui." : undefined
+                    }
+                  >
                     <Tag /> Buat Penawaran Take-Over
                   </Button>
                 </div>
@@ -278,7 +374,9 @@ function PositionDetail() {
 
             <Panel title="Aktivitas Terkait">
               {activities.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Belum ada aktivitas untuk posisi ini.</p>
+                <p className="text-sm text-muted-foreground">
+                  Belum ada aktivitas untuk posisi ini.
+                </p>
               ) : (
                 <ul className="divide-y">
                   {activities.map((a) => (
@@ -294,7 +392,9 @@ function PositionDetail() {
               )}
             </Panel>
 
-            <SimulationNote>Jadwal pembayaran adalah simulasi berdasarkan tenor dan pembayaran berikutnya.</SimulationNote>
+            <SimulationNote>
+              Jadwal pembayaran adalah simulasi berdasarkan tenor dan pembayaran berikutnya.
+            </SimulationNote>
           </aside>
         </div>
       </main>
@@ -304,7 +404,8 @@ function PositionDetail() {
           <DialogHeader>
             <DialogTitle>Buat Penawaran Take-Over</DialogTitle>
             <DialogDescription>
-              Tentukan harga pengalihan untuk {p.title}. Sisa pokok saat ini {formatRupiah(p.outstanding)}.
+              Tentukan harga pengalihan untuk {p.title}. Sisa pokok saat ini{" "}
+              {formatRupiah(p.outstanding)}.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -325,12 +426,15 @@ function PositionDetail() {
                 />
               </div>
               <span className="block text-xs text-muted-foreground">
-                Rentang {formatRupiah(Math.ceil(p.outstanding * ASKING_MIN_RATIO))} – {formatRupiah(p.outstanding)}
+                Rentang {formatRupiah(Math.ceil(p.outstanding * ASKING_MIN_RATIO))} –{" "}
+                {formatRupiah(p.outstanding)}
               </span>
               {err && <span className="block text-xs font-semibold text-destructive">{err}</span>}
             </label>
             <label className="block space-y-1.5">
-              <span className="text-sm font-semibold text-navy">Catatan untuk calon pembeli (opsional)</span>
+              <span className="text-sm font-semibold text-navy">
+                Catatan untuk calon pembeli (opsional)
+              </span>
               <textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
@@ -344,7 +448,12 @@ function PositionDetail() {
             <Button variant="outline" onClick={() => setOpen(false)}>
               Batal
             </Button>
-            <Button variant="gold" onClick={submit} disabled={!kyc.approved} title={!kyc.approved ? "Aksi transaksi tersedia setelah KYC disetujui." : undefined}>
+            <Button
+              variant="gold"
+              onClick={submit}
+              disabled={!kyc.approved}
+              title={!kyc.approved ? "Aksi transaksi tersedia setelah KYC disetujui." : undefined}
+            >
               Ajukan Penawaran
             </Button>
           </DialogFooter>

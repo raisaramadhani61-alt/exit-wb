@@ -1,20 +1,45 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { BriefcaseBusiness, CalendarClock, ChevronRight, Layers, Search, Store, TrendingUp, Wallet } from "lucide-react";
+import {
+  BriefcaseBusiness,
+  CalendarClock,
+  ChevronRight,
+  Layers,
+  Search,
+  Store,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { AppHeader } from "@/components/exit/AppHeader";
 import { AllocationDonut, PerformanceChart } from "@/components/exit/PortfolioCharts";
-import { EmptyState, InstrumentBadge, PageIntro, Panel, SegmentTabs, SimulationNote, StatCard, StatusBadge } from "@/components/exit/ui";
+import {
+  EmptyState,
+  InstrumentBadge,
+  PageIntro,
+  Panel,
+  SegmentTabs,
+  SimulationNote,
+  StatCard,
+  StatusBadge,
+} from "@/components/exit/ui";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatPercent, formatRupiah, formatRupiahShort } from "@/lib/exit/format";
 import { projectImage } from "@/lib/exit/images";
-import { POSITION_STATUSES, allocation, daysUntil, performanceSeries, type AllocationDimension } from "@/lib/exit/portfolio";
+import {
+  POSITION_STATUSES,
+  allocation,
+  daysUntil,
+  performanceSeries,
+  type AllocationDimension,
+} from "@/lib/exit/portfolio";
 import { partnerName, portfolioSummary } from "@/lib/exit/selectors";
 import { useExit } from "@/lib/exit/store";
 import type { Instrument, Position } from "@/lib/exit/types";
 import { cn } from "@/lib/utils";
 
 const TITLE = "Portfolio — EXIT";
-const DESCRIPTION = "Pantau nilai portofolio, alokasi, performa imbal hasil, dan seluruh posisi P2P Lending serta SCF Anda di EXIT.";
+const DESCRIPTION =
+  "Pantau nilai portofolio, alokasi, performa imbal hasil, dan seluruh posisi P2P Lending serta SCF Anda di EXIT.";
 
 export const Route = createFileRoute("/_investor/portfolio/")({
   head: () => ({
@@ -41,7 +66,8 @@ function TenorCell({ p }: { p: Position }) {
   return (
     <div className="min-w-[96px]">
       <p className="num font-semibold text-navy">
-        {p.tenorRemaining} <span className="font-normal text-muted-foreground">/ {p.tenorTotal} bln</span>
+        {p.tenorRemaining}{" "}
+        <span className="font-normal text-muted-foreground">/ {p.tenorTotal} bln</span>
       </p>
       <div className="mt-1.5 h-1.5 rounded-full bg-muted">
         <div className="h-full rounded-full bg-gold" style={{ width: `${done}%` }} />
@@ -62,7 +88,10 @@ function Portfolio() {
 
   const now = useMemo(() => new Date(), []);
   const slices = useMemo(() => allocation(s.positions, allocBy), [s.positions, allocBy]);
-  const series = useMemo(() => performanceSeries(s.positions, period, now), [s.positions, period, now]);
+  const series = useMemo(
+    () => performanceSeries(s.positions, period, now),
+    [s.positions, period, now],
+  );
   const growth = (series.at(-1)?.earned ?? 0) - (series[0]?.earned ?? 0);
 
   const counts = {
@@ -77,21 +106,29 @@ function Portfolio() {
       (p) =>
         (tab === "all" || p.instrument === tab) &&
         (status === "all" || p.status === status) &&
-        (!term || `${p.title} ${p.location} ${p.sector} ${partnerName(s, p.partnerId)}`.toLowerCase().includes(term)),
+        (!term ||
+          `${p.title} ${p.location} ${p.sector} ${partnerName(s, p.partnerId)}`
+            .toLowerCase()
+            .includes(term)),
     );
   }, [s, tab, status, q]);
 
   const upcoming = useMemo(
     () =>
       s.positions
-        .filter((p) => (p.status === "Aktif" || p.status === "Dalam Proses Take-Over") && p.nextPaymentAmount > 0)
+        .filter(
+          (p) =>
+            (p.status === "Aktif" || p.status === "Dalam Proses Take-Over") &&
+            p.nextPaymentAmount > 0,
+        )
         .sort((a, b) => a.nextPaymentDate.localeCompare(b.nextPaymentDate))
         .slice(0, 4),
     [s.positions],
   );
 
   const inTakeover = s.positions.filter((p) => p.status === "Dalam Proses Take-Over").length;
-  const open = (id: string) => navigate({ to: "/portfolio/$positionId", params: { positionId: id } });
+  const open = (id: string) =>
+    navigate({ to: "/portfolio/$positionId", params: { positionId: id } });
 
   return (
     <>
@@ -132,7 +169,9 @@ function Portfolio() {
             icon={BriefcaseBusiness}
             label="Posisi Aktif"
             value={`${sum.activeCount} Investasi`}
-            hint={inTakeover ? `${inTakeover} dalam proses take-over` : "Tidak ada proses take-over"}
+            hint={
+              inTakeover ? `${inTakeover} dalam proses take-over` : "Tidak ada proses take-over"
+            }
           />
         </div>
 
@@ -150,13 +189,19 @@ function Portfolio() {
               />
             }
           >
-            <AllocationDonut slices={slices} centerValue={formatRupiahShort(sum.outstanding)} centerLabel="Sisa Pokok Aktif" />
+            <AllocationDonut
+              slices={slices}
+              centerValue={formatRupiahShort(sum.outstanding)}
+              centerLabel="Sisa Pokok Aktif"
+            />
           </Panel>
           <Panel
             title={
               <div>
                 <h2 className="text-[17px] font-bold text-navy">Performa Portofolio</h2>
-                <p className="text-xs text-muted-foreground">Imbal hasil kumulatif yang telah diterima</p>
+                <p className="text-xs text-muted-foreground">
+                  Imbal hasil kumulatif yang telah diterima
+                </p>
               </div>
             }
             action={
@@ -172,9 +217,12 @@ function Portfolio() {
             }
           >
             <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
-              <p className="num text-2xl font-extrabold text-navy">{formatRupiah(sum.earned, { spaced: true })}</p>
+              <p className="num text-2xl font-extrabold text-navy">
+                {formatRupiah(sum.earned, { spaced: true })}
+              </p>
               <p className="num text-sm font-semibold text-success">
-                +{formatRupiahShort(growth)} <span className="font-normal text-muted-foreground">dalam {period} bulan</span>
+                +{formatRupiahShort(growth)}{" "}
+                <span className="font-normal text-muted-foreground">dalam {period} bulan</span>
               </p>
             </div>
             <PerformanceChart data={series} />
@@ -203,7 +251,12 @@ function Portfolio() {
                   className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground sm:w-52"
                 />
               </label>
-              <select aria-label="Filter status" value={status} onChange={(e) => setStatus(e.target.value)} className={selectClass}>
+              <select
+                aria-label="Filter status"
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                className={selectClass}
+              >
                 <option value="all">Semua Status</option>
                 {POSITION_STATUSES.map((st) => (
                   <option key={st} value={st}>
@@ -245,7 +298,10 @@ function Portfolio() {
                       <tr
                         key={p.id}
                         onClick={() => open(p.id)}
-                        className={cn("cursor-pointer transition-colors hover:bg-beige/40", p.status === "Dialihkan" && "opacity-70")}
+                        className={cn(
+                          "cursor-pointer transition-colors hover:bg-beige/40",
+                          p.status === "Dialihkan" && "opacity-70",
+                        )}
                       >
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-3">
@@ -258,21 +314,34 @@ function Portfolio() {
                               className="h-11 w-14 shrink-0 rounded-lg object-cover"
                             />
                             <div className="min-w-0">
-                              <p className="max-w-[230px] truncate font-semibold text-navy">{p.title}</p>
+                              <p className="max-w-[230px] truncate font-semibold text-navy">
+                                {p.title}
+                              </p>
                               <div className="mt-1">
-                                <StatusBadge status={p.status} className="px-2 py-0.5 text-[11px]" />
+                                <StatusBadge
+                                  status={p.status}
+                                  className="px-2 py-0.5 text-[11px]"
+                                />
                               </div>
                             </div>
                           </div>
                         </td>
-                        <td className="px-3 py-3.5 font-medium text-foreground/85">{partnerName(s, p.partnerId)}</td>
+                        <td className="px-3 py-3.5 font-medium text-foreground/85">
+                          {partnerName(s, p.partnerId)}
+                        </td>
                         <td className="px-3 py-3.5">
                           <InstrumentBadge instrument={p.instrument} variant="soft" />
                         </td>
-                        <td className="num px-3 py-3.5 text-right font-semibold text-navy">{formatRupiah(p.invested)}</td>
-                        <td className="num px-3 py-3.5 text-right font-semibold text-navy">{formatRupiah(p.outstanding)}</td>
+                        <td className="num px-3 py-3.5 text-right font-semibold text-navy">
+                          {formatRupiah(p.invested)}
+                        </td>
+                        <td className="num px-3 py-3.5 text-right font-semibold text-navy">
+                          {formatRupiah(p.outstanding)}
+                        </td>
                         <td className="px-3 py-3.5 text-right">
-                          <p className="num font-semibold text-navy">{formatPercent(p.returnRate)} p.a.</p>
+                          <p className="num font-semibold text-navy">
+                            {formatPercent(p.returnRate)} p.a.
+                          </p>
                           <p className="num text-xs text-success">+{formatRupiah(p.earned)}</p>
                         </td>
                         <td className="px-3 py-3.5">
@@ -307,10 +376,19 @@ function Portfolio() {
                       className="block space-y-3 px-5 py-4 hover:bg-beige/40"
                     >
                       <div className="flex items-start gap-3">
-                        <img src={projectImage(p.image)} alt="" width={1024} height={640} loading="lazy" className="h-12 w-16 shrink-0 rounded-lg object-cover" />
+                        <img
+                          src={projectImage(p.image)}
+                          alt=""
+                          width={1024}
+                          height={640}
+                          loading="lazy"
+                          className="h-12 w-16 shrink-0 rounded-lg object-cover"
+                        />
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold text-navy">{p.title}</p>
-                          <p className="text-xs text-muted-foreground">{partnerName(s, p.partnerId)}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {partnerName(s, p.partnerId)}
+                          </p>
                         </div>
                         <InstrumentBadge instrument={p.instrument} variant="soft" />
                       </div>
@@ -321,11 +399,15 @@ function Portfolio() {
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground">Sisa Pokok</p>
-                          <p className="num font-semibold text-navy">{formatRupiah(p.outstanding)}</p>
+                          <p className="num font-semibold text-navy">
+                            {formatRupiah(p.outstanding)}
+                          </p>
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground">Imbal Hasil</p>
-                          <p className="num font-semibold text-navy">{formatPercent(p.returnRate)} p.a.</p>
+                          <p className="num font-semibold text-navy">
+                            {formatPercent(p.returnRate)} p.a.
+                          </p>
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground">Sisa Tenor</p>
@@ -364,12 +446,29 @@ function Portfolio() {
                         </span>
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-navy">{p.title}</p>
-                          <p className="text-xs text-muted-foreground">{formatDate(p.nextPaymentDate)}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {formatDate(p.nextPaymentDate)}
+                          </p>
                         </div>
                       </div>
-                      <p className="num mt-3 text-lg font-extrabold text-navy">{formatRupiah(p.nextPaymentAmount)}</p>
-                      <p className={cn("text-xs font-semibold", d < 0 ? "text-destructive" : d <= 7 ? "text-gold-dark" : "text-muted-foreground")}>
-                        {d < 0 ? `Terlambat ${Math.abs(d)} hari` : d === 0 ? "Jatuh tempo hari ini" : `${d} hari lagi`}
+                      <p className="num mt-3 text-lg font-extrabold text-navy">
+                        {formatRupiah(p.nextPaymentAmount)}
+                      </p>
+                      <p
+                        className={cn(
+                          "text-xs font-semibold",
+                          d < 0
+                            ? "text-destructive"
+                            : d <= 7
+                              ? "text-gold-dark"
+                              : "text-muted-foreground",
+                        )}
+                      >
+                        {d < 0
+                          ? `Terlambat ${Math.abs(d)} hari`
+                          : d === 0
+                            ? "Jatuh tempo hari ini"
+                            : `${d} hari lagi`}
                       </p>
                     </Link>
                   </li>
@@ -379,7 +478,8 @@ function Portfolio() {
           )}
         </Panel>
         <SimulationNote>
-          Nilai dan grafik merupakan simulasi prototipe berdasarkan data posisi Anda, bukan laporan keuangan resmi.
+          Nilai dan grafik merupakan simulasi prototipe berdasarkan data posisi Anda, bukan laporan
+          keuangan resmi.
         </SimulationNote>
       </main>
     </>

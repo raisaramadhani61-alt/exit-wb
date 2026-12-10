@@ -41,28 +41,26 @@ import { buildRisk } from "@/lib/exit/risk";
 import { INSTRUMENT_LABEL, listingMatch } from "@/lib/exit/selectors";
 import { submitTakeoverRequest, toggleFavorite, useExit } from "@/lib/exit/store";
 import { usePartnerAccount } from "@/lib/exit/integrations/use-partner-account";
-import { seedListings } from "@/lib/exit/seed";
 import { cn } from "@/lib/utils";
 import { useKycStatus } from "@/lib/kyc";
 
 export const Route = createFileRoute("/_investor/marketplace/$listingId")({
-  head: ({ params }) => {
-    const l = seedListings.find((x) => x.id === params.listingId);
-    const title = l ? `${l.title} — EXIT Marketplace` : "Detail Penawaran — EXIT";
-    const description = l
-      ? `Take-over posisi ${l.instrument === "P2P" ? "P2P Lending" : "SCF"} ${l.title}: imbal hasil ${l.returnRate}% p.a., sisa tenor ${l.tenorRemaining} bulan.`
-      : "Detail penawaran take-over investasi di EXIT.";
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary" },
-      ],
-    };
-  },
+  head: () => ({
+  meta: [
+    { title: "Detail Penawaran — EXIT Marketplace" },
+    {
+      name: "description",
+      content: "Detail penawaran take-over investasi di EXIT.",
+    },
+    { property: "og:title", content: "Detail Penawaran — EXIT Marketplace" },
+    {
+      property: "og:description",
+      content: "Detail penawaran take-over investasi di EXIT.",
+    },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ],
+}),
   component: ListingDetail,
   notFoundComponent: () => (
     <div className="p-10 text-center">
@@ -75,7 +73,11 @@ export const Route = createFileRoute("/_investor/marketplace/$listingId")({
 });
 
 const levelTone = (lvl: string) =>
-  lvl === "Rendah" ? "text-success bg-success-soft" : lvl === "Sedang" ? "text-gold-dark bg-beige" : "text-warning bg-warning-soft";
+  lvl === "Rendah"
+    ? "text-success bg-success-soft"
+    : lvl === "Sedang"
+      ? "text-gold-dark bg-beige"
+      : "text-warning bg-warning-soft";
 
 function ListingDetail() {
   const { listingId } = Route.useParams();
@@ -102,8 +104,22 @@ function ListingDetail() {
   const reasons = matchReasons(s.user.riskProfile, l);
   const fav = s.favorites.includes(l.id);
   const existing = s.requests.find(
-    (r) => r.listingId === l.id && !["Ditolak", "Selesai"].includes(r.status),
+    (r) =>
+      r.listingId === l.id &&
+      r.buyerId === s.session.userId &&
+      !["Ditolak", "Selesai"].includes(r.status),
   );
+  const otherBuyerCount = new Set(
+    s.requests
+      .filter(
+        (r) =>
+          r.listingId === l.id &&
+          r.buyerId &&
+          r.buyerId !== s.session.userId &&
+          !["Ditolak", "Selesai"].includes(r.status),
+      )
+      .map((r) => r.buyerId),
+  ).size;
   const discount = ((l.remainingPrincipal - l.transferPrice) / l.remainingPrincipal) * 100;
   const gallery = l.gallery.length ? l.gallery : [l.image];
 
@@ -119,7 +135,9 @@ function ListingDetail() {
     if (!kyc.approved || !partnerAcc.connected) return;
     const value = parseRupiah(price);
     if (value < l.transferPrice * 0.8) {
-      setErr(`Harga minimal ${formatRupiah(Math.ceil(l.transferPrice * 0.8))} (80% dari harga penawaran).`);
+      setErr(
+        `Harga minimal ${formatRupiah(Math.ceil(l.transferPrice * 0.8))} (80% dari harga penawaran).`,
+      );
       return;
     }
     if (value > l.transferPrice) {
@@ -130,7 +148,9 @@ function ListingDetail() {
     setOpen(false);
     if (id) {
       toast.success(
-        value < l.transferPrice ? "Negosiasi dimulai dengan penjual." : "Permintaan take-over dikirim ke penjual.",
+        value < l.transferPrice
+          ? "Negosiasi dimulai dengan penjual."
+          : "Permintaan take-over dikirim ke penjual.",
       );
       navigate({ to: "/overview" });
     }
@@ -140,7 +160,10 @@ function ListingDetail() {
     <>
       <AppHeader title="Detail Penawaran" />
       <main className="space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <Link to="/marketplace" className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-dark">
+        <Link
+          to="/marketplace"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-dark"
+        >
           <ArrowLeft className="size-4" /> Kembali ke Marketplace
         </Link>
 
@@ -172,7 +195,14 @@ function ListingDetail() {
                             i === img ? "border-gold" : "border-transparent opacity-70",
                           )}
                         >
-                          <img src={projectImage(g)} alt="" width={1024} height={640} loading="lazy" className="h-14 w-20 object-cover" />
+                          <img
+                            src={projectImage(g)}
+                            alt=""
+                            width={1024}
+                            height={640}
+                            loading="lazy"
+                            className="h-14 w-20 object-cover"
+                          />
                         </button>
                       ))}
                     </div>
@@ -181,10 +211,14 @@ function ListingDetail() {
                 <div className="flex flex-col p-5">
                   <div className="flex flex-wrap items-center gap-2">
                     <InstrumentBadge instrument={l.instrument} />
-                    <span className="text-sm font-medium text-foreground/75">{INSTRUMENT_LABEL[l.instrument]}</span>
+                    <span className="text-sm font-medium text-foreground/75">
+                      {INSTRUMENT_LABEL[l.instrument]}
+                    </span>
                     <StatusBadge status={l.paymentStatus} />
                   </div>
-                  <h1 className="mt-3 text-2xl font-extrabold leading-tight text-navy">{l.title}</h1>
+                  <h1 className="mt-3 text-2xl font-extrabold leading-tight text-navy">
+                    {l.title}
+                  </h1>
                   <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-foreground/75">
                     <span className="inline-flex items-center gap-1">
                       <MapPin className="size-4" /> {l.location}
@@ -207,7 +241,10 @@ function ListingDetail() {
                     <KeyValue label="Harga Take-Over" value={formatRupiah(l.transferPrice)} />
                     <KeyValue label="Sisa Pokok" value={formatRupiah(l.remainingPrincipal)} />
                     <KeyValue label="Imbal Hasil" value={`${formatPercent(l.returnRate)} p.a.`} />
-                    <KeyValue label="Sisa Tenor" value={`${l.tenorRemaining} dari ${l.tenorTotal} bulan`} />
+                    <KeyValue
+                      label="Sisa Tenor"
+                      value={`${l.tenorRemaining} dari ${l.tenorTotal} bulan`}
+                    />
                   </div>
                 </div>
               </div>
@@ -237,7 +274,12 @@ function ListingDetail() {
                   <p className="text-[15px] leading-relaxed text-foreground/85">{l.description}</p>
                   <div className="mt-5 grid gap-4 sm:grid-cols-3">
                     <KeyValue label="Diskon dari Sisa Pokok" value={formatPercent(discount)} />
-                    <KeyValue label="Estimasi Imbal Hasil Sisa Tenor" value={formatRupiah((l.remainingPrincipal * l.returnRate * l.tenorRemaining) / 1200)} />
+                    <KeyValue
+                      label="Estimasi Imbal Hasil Sisa Tenor"
+                      value={formatRupiah(
+                        (l.remainingPrincipal * l.returnRate * l.tenorRemaining) / 1200,
+                      )}
+                    />
                     <KeyValue label="Pembayaran Berikutnya" value={formatDate(l.nextPaymentDate)} />
                   </div>
                 </Panel>
@@ -276,11 +318,17 @@ function ListingDetail() {
                     </div>
                     <div>
                       <p className="text-sm text-muted-foreground">Klasifikasi Risiko</p>
-                      <p className={cn("mt-1 inline-flex rounded-lg px-3 py-1 font-bold", levelTone(risk.classification))}>
+                      <p
+                        className={cn(
+                          "mt-1 inline-flex rounded-lg px-3 py-1 font-bold",
+                          levelTone(risk.classification),
+                        )}
+                      >
                         Risiko {risk.classification}
                       </p>
                       <p className="mt-2 text-sm text-foreground/75">
-                        Skor lebih tinggi menunjukkan profil risiko yang lebih sehat berdasarkan penilaian internal EXIT.
+                        Skor lebih tinggi menunjukkan profil risiko yang lebih sehat berdasarkan
+                        penilaian internal EXIT.
                       </p>
                     </div>
                   </div>
@@ -289,18 +337,30 @@ function ListingDetail() {
                       <div key={fct.key} className="rounded-xl border p-4">
                         <div className="flex items-center justify-between gap-2">
                           <p className="font-bold text-navy">{fct.label}</p>
-                          <span className={cn("rounded-md px-2 py-0.5 text-xs font-bold", levelTone(fct.level))}>
+                          <span
+                            className={cn(
+                              "rounded-md px-2 py-0.5 text-xs font-bold",
+                              levelTone(fct.level),
+                            )}
+                          >
                             {fct.level}
                           </span>
                         </div>
                         <div className="mt-2 flex gap-1">
                           {[1, 2, 3, 4, 5].map((n) => (
-                            <span key={n} className={cn("h-1.5 flex-1 rounded-full", n <= fct.score ? "bg-gold" : "bg-muted")} />
+                            <span
+                              key={n}
+                              className={cn(
+                                "h-1.5 flex-1 rounded-full",
+                                n <= fct.score ? "bg-gold" : "bg-muted",
+                              )}
+                            />
                           ))}
                         </div>
                         <p className="mt-3 text-sm text-foreground/80">{fct.description}</p>
                         <p className="mt-2 text-xs text-muted-foreground">
-                          <span className="font-semibold text-foreground/80">Mitigasi:</span> {fct.mitigation}
+                          <span className="font-semibold text-foreground/80">Mitigasi:</span>{" "}
+                          {fct.mitigation}
                         </p>
                       </div>
                     ))}
@@ -317,8 +377,8 @@ function ListingDetail() {
                   </div>
                   <p className="mt-5 flex gap-2 rounded-lg bg-warning-soft px-3 py-2.5 text-xs leading-relaxed text-gold-dark">
                     <ShieldAlert className="size-4 shrink-0" />
-                    Penilaian risiko EXIT merupakan analisis internal dan bukan jaminan terhadap kerugian investasi.
-                    Kinerja masa lalu tidak menjamin hasil di masa depan.
+                    Penilaian risiko EXIT merupakan analisis internal dan bukan jaminan terhadap
+                    kerugian investasi. Kinerja masa lalu tidak menjamin hasil di masa depan.
                   </p>
                 </Panel>
               </TabsContent>
@@ -347,19 +407,130 @@ function ListingDetail() {
               </TabsContent>
 
               <TabsContent value="dokumen" className="mt-4">
-                <Panel title="Dokumen">
-                  <ul className="divide-y">
-                    {["Perjanjian Pendanaan", "Ringkasan Laporan Keuangan", "Sertifikat Kepemilikan Posisi", "Surat Pernyataan Pengalihan"].map(
-                      (d) => (
-                        <li key={d} className="flex items-center justify-between gap-3 py-3">
-                          <span className="flex items-center gap-3 text-sm font-semibold text-navy">
-                            <FileText className="size-5 text-gold" /> {d}.pdf
-                          </span>
-                          <span className="text-xs text-muted-foreground">Contoh dokumen</span>
-                        </li>
-                      ),
-                    )}
-                  </ul>
+                <Panel title="Dokumen Pendanaan & Penerbit">
+                  <div className="mb-4 rounded-lg border border-warning/30 bg-warning-soft p-3">
+                    <p className="text-xs font-bold text-gold-dark">DOKUMEN SIMULASI</p>
+                    <p className="mt-1 text-xs leading-relaxed text-gold-dark">
+                      File berikut merupakan contoh informasi pendanaan yang dibuat berdasarkan data
+                      listing EXIT. Dokumen ini bukan dokumen resmi penerbit maupun mitra dan tidak
+                      dapat digunakan sebagai bukti legalitas atau kepemilikan investasi.
+                    </p>
+                  </div>
+
+                  {(() => {
+                    const sectorDocuments: Record<string, string[]> = {
+                      Properti: [
+                        "Ringkasan Proyek dan Profil Pengembang",
+                        "Rencana Anggaran Biaya Konstruksi",
+                        "Rincian Penggunaan Dana Proyek",
+                        "Laporan Progres Pembangunan",
+                      ],
+                      UMKM: [
+                        "Profil Usaha dan Pemilik",
+                        "Rencana Pengembangan Usaha",
+                        "Rincian Penggunaan Dana Operasional",
+                        "Proyeksi Pendapatan dan Keuangan",
+                      ],
+                      Agribisnis: [
+                        "Profil Usaha dan Kegiatan Agribisnis",
+                        "Rencana Pengadaan Sarana Produksi",
+                        "Rincian Penggunaan Dana",
+                        "Proyeksi Produksi dan Penjualan",
+                      ],
+                      Infrastruktur: [
+                        "Profil Proyek Infrastruktur",
+                        "Rencana Anggaran dan Pengadaan",
+                        "Rincian Penggunaan Dana Proyek",
+                        "Progres Pelaksanaan Proyek",
+                      ],
+                      Logistik: [
+                        "Profil Perusahaan dan Operasional",
+                        "Rencana Pengadaan Armada",
+                        "Rincian Penggunaan Dana",
+                        "Proyeksi Pendapatan Operasional",
+                      ],
+                      Kesehatan: [
+                        "Profil Usaha dan Fasilitas Kesehatan",
+                        "Rencana Pengadaan Peralatan",
+                        "Rincian Penggunaan Dana",
+                        "Proyeksi Operasional",
+                      ],
+                    };
+
+                    const documents = sectorDocuments[l.sector] ?? [
+                      "Profil Penerbit",
+                      "Rencana Penggunaan Dana",
+                      "Ringkasan Kegiatan Usaha",
+                    ];
+
+                    return (
+                      <ul className="divide-y">
+                        {documents.map((documentName, index) => {
+                          const content = [
+                            "DOKUMEN SIMULASI EXIT",
+                            "BUKAN DOKUMEN RESMI MITRA ATAU PENERBIT",
+                            "",
+                            `Nama Dokumen: ${documentName}`,
+                            `Nama Penerbit: ${l.issuer}`,
+                            `Nama Pendanaan: ${l.title}`,
+                            `Sektor: ${l.sector}`,
+                            `Lokasi: ${l.location}`,
+                            `Mitra Sumber: ${l.partnerId}`,
+                            "",
+                            "DESKRIPSI PENDANAAN",
+                            l.description,
+                            "",
+                            "RENCANA PENGGUNAAN DANA",
+                            l.useOfFunds,
+                            "",
+                            "INFORMASI JAMINAN",
+                            l.collateral,
+                            "",
+                            "INFORMASI POSISI INVESTASI",
+                            `Nilai investasi awal: ${formatRupiah(l.originalInvestment)}`,
+                            `Sisa pokok: ${formatRupiah(l.remainingPrincipal)}`,
+                            `Harga take-over: ${formatRupiah(l.transferPrice)}`,
+                            `Imbal hasil: ${formatPercent(l.returnRate)} p.a.`,
+                            `Sisa tenor: ${l.tenorRemaining} bulan`,
+                            "",
+                            "CATATAN",
+                            "Informasi ini merupakan data simulasi untuk keperluan demonstrasi platform EXIT.",
+                            "Dokumen resmi dan data terverifikasi harus diperoleh dari mitra sumber investasi.",
+                          ].join("\n");
+
+                          const fileUrl = `data:text/plain;charset=utf-8,${encodeURIComponent(content)}`;
+                          const fileName = `${l.id}-${index + 1}-${documentName
+                            .toLowerCase()
+                            .replace(/[^a-z0-9]+/g, "-")}.txt`;
+
+                          return (
+                            <li
+                              key={documentName}
+                              className="flex flex-wrap items-center justify-between gap-3 py-4"
+                            >
+                              <div className="flex min-w-0 items-center gap-3">
+                                <FileText className="size-5 shrink-0 text-gold" />
+                                <div>
+                                  <p className="text-sm font-semibold text-navy">{documentName}</p>
+                                  <p className="mt-1 text-xs text-muted-foreground">
+                                    File TXT · Data simulasi
+                                  </p>
+                                </div>
+                              </div>
+
+                              <a
+                                href={fileUrl}
+                                download={fileName}
+                                className="rounded-lg border border-gold/40 px-3 py-2 text-xs font-bold text-gold-dark transition hover:bg-beige"
+                              >
+                                Unduh Dokumen
+                              </a>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    );
+                  })()}
                 </Panel>
               </TabsContent>
             </Tabs>
@@ -369,14 +540,23 @@ function ListingDetail() {
             <Panel title="Kecocokan dengan Profil Anda">
               <div className="flex items-end justify-between">
                 <div>
-                  <p className="text-sm text-muted-foreground">Profil risiko: {s.user.riskProfile}</p>
-                  <p className={cn("text-sm font-bold", matchTextClass(match))}>{MATCH_LABEL[matchLevel(match)]}</p>
+                  <p className="text-sm text-muted-foreground">
+                    Profil risiko: {s.user.riskProfile}
+                  </p>
+                  <p className={cn("text-sm font-bold", matchTextClass(match))}>
+                    {MATCH_LABEL[matchLevel(match)]}
+                  </p>
                 </div>
                 <p className={cn("num text-4xl font-extrabold", matchTextClass(match))}>{match}%</p>
               </div>
+
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
-                <div className={cn("h-full rounded-full", matchBarClass(match))} style={{ width: `${match}%` }} />
+                <div
+                  className={cn("h-full rounded-full", matchBarClass(match))}
+                  style={{ width: `${match}%` }}
+                />
               </div>
+
               <ul className="mt-4 space-y-2">
                 {reasons.map((r) => (
                   <li key={r.text} className="flex gap-2 text-sm text-foreground/80">
@@ -389,10 +569,21 @@ function ListingDetail() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-xs text-muted-foreground">Skor indikatif, bukan jaminan kesesuaian investasi.</p>
+
+              <p className="mt-3 text-xs text-muted-foreground">
+                Skor indikatif, bukan jaminan kesesuaian investasi.
+              </p>
             </Panel>
 
             <div className="exit-card space-y-3 p-5">
+              {otherBuyerCount > 0 && (
+                <p className="text-sm text-muted-foreground">
+                  <span className="font-semibold text-foreground">
+                    {otherBuyerCount} investor lain
+                  </span>{" "}
+                  telah mengajukan permintaan take-over untuk penawaran ini.
+                </p>
+              )}
               {l.mine ? (
                 <p className="text-sm text-foreground/80">Ini adalah penawaran Anda sendiri.</p>
               ) : existing ? (
@@ -402,15 +593,27 @@ function ListingDetail() {
                 </div>
               ) : l.status !== "Tersedia" ? (
                 <p className="flex items-center gap-2 text-sm text-foreground/80">
-                  <XCircle className="size-4 text-destructive" /> Penawaran sedang dipesan investor lain.
+                  <XCircle className="size-4 text-destructive" />
+                  Penawaran sedang dipesan investor lain.
                 </p>
               ) : (
-                <Button variant="gold" size="lg" className="w-full" onClick={openRequest} disabled={!kyc.approved} title={!kyc.approved ? "Aksi transaksi tersedia setelah KYC disetujui." : undefined}>
+                <Button
+                  variant="gold"
+                  size="lg"
+                  className="w-full"
+                  onClick={openRequest}
+                  disabled={!kyc.approved}
+                  title={
+                    !kyc.approved ? "Aksi transaksi tersedia setelah KYC disetujui." : undefined
+                  }
+                >
                   Ajukan Take-Over / Negosiasi
                 </Button>
               )}
+
               <Button variant="goldOutline" className="w-full" onClick={() => toggleFavorite(l.id)}>
-                <Heart className={cn(fav && "fill-gold text-gold")} /> {fav ? "Tersimpan di Favorit" : "Simpan ke Favorit"}
+                <Heart className={cn(fav && "fill-gold text-gold")} />
+                {fav ? "Tersimpan di Favorit" : "Simpan ke Favorit"}
               </Button>
             </div>
           </aside>
@@ -422,14 +625,16 @@ function ListingDetail() {
           <DialogHeader>
             <DialogTitle className="text-navy">Ajukan Take-Over</DialogTitle>
             <DialogDescription>
-              Ajukan harga sesuai penawaran untuk langsung diproses, atau ajukan harga lebih rendah untuk memulai negosiasi.
+              Ajukan harga sesuai penawaran untuk langsung diproses, atau ajukan harga lebih rendah
+              untuk memulai negosiasi.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="rounded-xl bg-ivory p-3 text-sm">
               <p className="font-bold text-navy">{l.title}</p>
               <p className="num text-muted-foreground">
-                Harga penawaran {formatRupiah(l.transferPrice)} · Sisa pokok {formatRupiah(l.remainingPrincipal)}
+                Harga penawaran {formatRupiah(l.transferPrice)} · Sisa pokok{" "}
+                {formatRupiah(l.remainingPrincipal)}
               </p>
             </div>
             <div>

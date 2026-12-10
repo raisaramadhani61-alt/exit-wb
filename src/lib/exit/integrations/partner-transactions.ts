@@ -1,13 +1,10 @@
-import { getState, startPartnerTransactionProgress } from "../store";
+import { getState } from "../store";
 import { EXIT_MODE } from "./config";
 import { getSimulatedPartnerAccount } from "./mock-adapter";
 import type { PartnerAdapterResult, PartnerPaymentState, PartnerTransferState } from "./types";
 
 const STORAGE_KEY = "exit_sim_tx";
 const MAX_HISTORY = 20;
-const APPROVAL_DELAY_MS = 3_000;
-const PROCESSING_DELAY_MS = 750;
-const COMPLETION_DELAY_MS = 4_000;
 
 export interface PartnerTransactionHistoryEntry {
   id: string;
@@ -175,48 +172,6 @@ function updateFromPartner(
   return updated;
 }
 
-function advancePartnerTransfer(
-  requestId: string,
-  paidAt: string,
-  expectedTransferState: PartnerTransferState,
-): void {
-  window.setTimeout(() => {
-    const approved = updateFromPartner(
-      requestId,
-      paidAt,
-      expectedTransferState,
-      "paid",
-      "approved",
-      "Mitra menyetujui transfer kepemilikan.",
-    );
-    if (!approved) return;
-
-    window.setTimeout(() => {
-      const processing = updateFromPartner(
-        requestId,
-        approved.updatedAt,
-        "approved",
-        "paid",
-        "processing",
-        "Mitra memproses transfer kepemilikan.",
-      );
-      if (!processing) return;
-
-      window.setTimeout(() => {
-        const completed = updateFromPartner(
-          requestId,
-          processing.updatedAt,
-          "processing",
-          "paid",
-          "completed",
-          "Mitra menyelesaikan transfer kepemilikan.",
-        );
-        if (completed) void completed;
-      }, COMPLETION_DELAY_MS);
-    }, PROCESSING_DELAY_MS);
-  }, APPROVAL_DELAY_MS);
-}
-
 export function initiatePartnerTransaction(
   requestId: string,
 ): PartnerAdapterResult<PartnerTransactionInitiation> {
@@ -303,8 +258,6 @@ export function partnerPay(requestId: string): PartnerAdapterResult<PartnerTrans
   };
   storage[requestId] = paid;
   writeStorage(storage);
-  startPartnerTransactionProgress(requestId);
-  advancePartnerTransfer(requestId, at, "pending_partner_approval");
   return success(snapshot(paid));
 }
 

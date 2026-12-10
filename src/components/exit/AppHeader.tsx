@@ -1,5 +1,16 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Bell, ChevronDown, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, UserCog, LifeBuoy, CheckCheck } from "lucide-react";
+import {
+  Bell,
+  ChevronDown,
+  LogOut,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Search,
+  UserCog,
+  LifeBuoy,
+  CheckCheck,
+} from "lucide-react";
 import { useState, type ReactNode } from "react";
 import {
   DropdownMenu,
@@ -13,11 +24,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { SidebarContent } from "./AppSidebar";
 import { Logo } from "./Logo";
-import {
-  markAllNotificationsRead,
-  markNotificationRead,
-  useExit,
-} from "@/lib/exit/store";
+import { markAllNotificationsRead, markNotificationRead, useExit } from "@/lib/exit/store";
 import { formatDateTime, initials } from "@/lib/exit/format";
 import { unreadCount } from "@/lib/exit/selectors";
 import { cn } from "@/lib/utils";
@@ -99,7 +106,9 @@ function Notifications() {
         </div>
         <ul className="max-h-[380px] overflow-y-auto scrollbar-thin">
           {s.notifications.length === 0 && (
-            <li className="px-4 py-8 text-center text-sm text-muted-foreground">Belum ada notifikasi.</li>
+            <li className="px-4 py-8 text-center text-sm text-muted-foreground">
+              Belum ada notifikasi.
+            </li>
           )}
           {s.notifications.slice(0, 12).map((n) => (
             <li key={n.id}>
@@ -115,11 +124,18 @@ function Notifications() {
                   !n.read && "bg-beige/40",
                 )}
               >
-                <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.read ? "bg-border" : "bg-gold")} />
+                <span
+                  className={cn(
+                    "mt-1.5 size-2 shrink-0 rounded-full",
+                    n.read ? "bg-border" : "bg-gold",
+                  )}
+                />
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold text-navy">{n.title}</span>
                   <span className="block text-sm text-foreground/75">{n.body}</span>
-                  <span className="mt-1 block text-xs text-muted-foreground">{formatDateTime(n.at)}</span>
+                  <span className="mt-1 block text-xs text-muted-foreground">
+                    {formatDateTime(n.at)}
+                  </span>
                 </span>
               </button>
             </li>
@@ -136,12 +152,17 @@ function AccountMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button type="button" className="flex items-center gap-3 rounded-full py-1 pl-1 pr-2 hover:bg-muted">
+        <button
+          type="button"
+          className="flex items-center gap-3 rounded-full py-1 pl-1 pr-2 hover:bg-muted"
+        >
           <span className="grid size-11 place-items-center rounded-full bg-gold-gradient text-lg font-bold text-ivory">
             {initials(s.user.name).slice(0, 1)}
           </span>
           <span className="hidden text-left sm:block">
-            <span className="block text-[15px] font-bold leading-tight text-navy">{s.user.name}</span>
+            <span className="block text-[15px] font-bold leading-tight text-navy">
+              {s.user.name}
+            </span>
             <span className="block text-xs text-muted-foreground">Investor</span>
           </span>
           <ChevronDown className="hidden size-4 text-navy sm:block" />
@@ -162,9 +183,11 @@ function AccountMenu() {
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={() => {
-            void signOutFromApp().then(() => navigate({ to: "/login" })).catch((cause: unknown) => {
-              toast.error(cause instanceof Error ? cause.message : "Gagal keluar.");
-            });
+            void signOutFromApp()
+              .then(() => navigate({ to: "/login" }))
+              .catch((cause: unknown) => {
+                toast.error(cause instanceof Error ? cause.message : "Gagal keluar.");
+              });
           }}
           className="text-destructive focus:text-destructive"
         >
@@ -196,12 +219,24 @@ export function AppHeader({ title, search }: { title?: ReactNode; search?: React
         >
           <Menu className="size-6" />
         </Button>
-        <Button variant="ghost" size="icon" onClick={toggle} aria-label={collapsed ? "Perluas sidebar" : "Ringkas sidebar"} title={collapsed ? "Perluas sidebar" : "Ringkas sidebar"} aria-expanded={!collapsed} className="hidden shrink-0 text-navy lg:inline-flex">{collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}</Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={toggle}
+          aria-label={collapsed ? "Perluas sidebar" : "Ringkas sidebar"}
+          title={collapsed ? "Perluas sidebar" : "Ringkas sidebar"}
+          aria-expanded={!collapsed}
+          className="hidden shrink-0 text-navy lg:inline-flex"
+        >
+          {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+        </Button>
         <Link to="/overview" className="lg:hidden" aria-label="EXIT">
           <Logo tone="dark" withTagline={false} className="w-[84px]" />
         </Link>
         {title && (
-          <h1 className="hidden text-[26px] font-extrabold tracking-tight text-navy lg:block">{title}</h1>
+          <h1 className="hidden text-[26px] font-extrabold tracking-tight text-navy lg:block">
+            {title}
+          </h1>
         )}
         <div className="ml-auto flex items-center gap-2 sm:gap-4">
           {search === undefined ? (

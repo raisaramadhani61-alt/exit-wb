@@ -1,7 +1,9 @@
 /** Indonesian Rupiah, e.g. Rp250.000.000 */
 export function formatRupiah(value: number, opts: { spaced?: boolean } = {}): string {
   const n = Math.round(value);
-  const abs = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const abs = Math.abs(n)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   return `${n < 0 ? "-" : ""}Rp${opts.spaced ? " " : ""}${abs}`;
 }
 

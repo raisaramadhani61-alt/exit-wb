@@ -9,11 +9,7 @@ export type PartnerConnectionStatus =
   | "disconnected"
   | "verification_failed";
 
-export type PartnerVerificationStatus =
-  | "not_started"
-  | "pending"
-  | "verified"
-  | "failed";
+export type PartnerVerificationStatus = "not_started" | "pending" | "verified" | "failed";
 
 export type PartnerConsentStatus = "not_given" | "granted" | "revoked";
 

@@ -28,7 +28,13 @@ export function useLandingEffects(root: RefObject<HTMLDivElement | null>) {
     pts("pts2", 8);
 
     const io = new IntersectionObserver(
-      (es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }),
+      (es) =>
+        es.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("in");
+            io.unobserve(e.target);
+          }
+        }),
       { threshold: 0.15 },
     );
     $(".rv").forEach((x) => io.observe(x));
@@ -41,7 +47,13 @@ export function useLandingEffects(root: RefObject<HTMLDivElement | null>) {
 
     const lk = $("#lk a");
     const so = new IntersectionObserver(
-      (es) => es.forEach((e) => { if (e.isIntersecting) lk.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); }),
+      (es) =>
+        es.forEach((e) => {
+          if (e.isIntersecting)
+            lk.forEach((a) =>
+              a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id),
+            );
+        }),
       { rootMargin: "-45% 0px -50% 0px" },
     );
     $("section[id]").forEach((s) => so.observe(s));
@@ -59,16 +71,24 @@ export function useLandingEffects(root: RefObject<HTMLDivElement | null>) {
     const tl = $("#toc a");
     const pc = $(".pc");
     const po = new IntersectionObserver(
-      (es) => es.forEach((e) => {
-        if (e.isIntersecting) {
-          pc.forEach((c) => c.classList.toggle("on", c === e.target));
-          tl.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
-        }
-      }),
+      (es) =>
+        es.forEach((e) => {
+          if (e.isIntersecting) {
+            pc.forEach((c) => c.classList.toggle("on", c === e.target));
+            tl.forEach((a) =>
+              a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id),
+            );
+          }
+        }),
       { rootMargin: "-40% 0px -45% 0px" },
     );
     pc.forEach((c) => po.observe(c));
 
-    return () => { io.disconnect(); so.disconnect(); po.disconnect(); cleanups.forEach((f) => f()); };
+    return () => {
+      io.disconnect();
+      so.disconnect();
+      po.disconnect();
+      cleanups.forEach((f) => f());
+    };
   }, [root]);
 }

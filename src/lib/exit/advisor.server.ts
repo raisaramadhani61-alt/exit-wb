@@ -71,7 +71,12 @@ class Refusal extends Error {}
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const strList = (v: unknown, n: number) =>
-  Array.isArray(v) ? v.map((x) => str(x, 300)).filter(Boolean).slice(0, n) : [];
+  Array.isArray(v)
+    ? v
+        .map((x) => str(x, 300))
+        .filter(Boolean)
+        .slice(0, n)
+    : [];
 
 export async function recommendOffers(input: AdvisorInput): Promise<AdvisorResult> {
   const context = {
@@ -99,7 +104,11 @@ export async function recommendOffers(input: AdvisorInput): Promise<AdvisorResul
 
     const raw = extractText(response);
     if (!raw) return { ok: false, error: "AI tidak mengembalikan rekomendasi. Silakan coba lagi." };
-    const parsed = JSON.parse(raw) as { summary?: unknown; notes?: unknown; recommendations?: unknown };
+    const parsed = JSON.parse(raw) as {
+      summary?: unknown;
+      notes?: unknown;
+      recommendations?: unknown;
+    };
 
     const known = new Set(input.candidates.map((c) => c.id));
     const seen = new Set<string>();
@@ -121,7 +130,10 @@ export async function recommendOffers(input: AdvisorInput): Promise<AdvisorResul
     }
 
     if (!recommendations.length) {
-      return { ok: false, error: "Tidak ada penawaran yang cocok ditemukan. Coba ubah tujuan Anda." };
+      return {
+        ok: false,
+        error: "Tidak ada penawaran yang cocok ditemukan. Coba ubah tujuan Anda.",
+      };
     }
 
     return {
@@ -131,9 +143,13 @@ export async function recommendOffers(input: AdvisorInput): Promise<AdvisorResul
       recommendations,
     };
   } catch (err) {
-    if (err instanceof Refusal) return { ok: false, error: "Permintaan tidak dapat diproses oleh AI." };
+    if (err instanceof Refusal)
+      return { ok: false, error: "Permintaan tidak dapat diproses oleh AI." };
     if (err instanceof PaymentRequiredError) {
-      return { ok: false, error: "Kredit AI workspace habis. Tambahkan kredit untuk menggunakan fitur ini." };
+      return {
+        ok: false,
+        error: "Kredit AI workspace habis. Tambahkan kredit untuk menggunakan fitur ini.",
+      };
     }
     if (err instanceof RateLimitError) {
       return { ok: false, error: "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi." };
@@ -143,7 +159,10 @@ export async function recommendOffers(input: AdvisorInput): Promise<AdvisorResul
     }
     if (err instanceof GatewayError) {
       console.error("[advisor] gateway error", err.code, err.httpStatus, err.ids);
-      return { ok: false, error: "Layanan rekomendasi AI sedang tidak tersedia. Silakan coba lagi nanti." };
+      return {
+        ok: false,
+        error: "Layanan rekomendasi AI sedang tidak tersedia. Silakan coba lagi nanti.",
+      };
     }
     console.error("[advisor] unexpected error", err);
     return { ok: false, error: "Terjadi kesalahan saat menyusun rekomendasi." };

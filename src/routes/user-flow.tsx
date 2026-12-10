@@ -6,9 +6,16 @@ export const Route = createFileRoute("/user-flow")({
   head: () => ({
     meta: [
       { title: "Alur Flow EXIT — Dokumentasi Pengguna" },
-      { name: "description", content: "Delapan alur pengguna EXIT: autentikasi, dashboard, marketplace, take over, matching, request, dan riwayat aktivitas." },
+      {
+        name: "description",
+        content:
+          "Delapan alur pengguna EXIT: autentikasi, dashboard, marketplace, take over, matching, request, dan riwayat aktivitas.",
+      },
       { property: "og:title", content: "Alur Flow EXIT — Dokumentasi Pengguna" },
-      { property: "og:description", content: "Dokumentasi visual delapan alur pengguna Early Investment Take Over." },
+      {
+        property: "og:description",
+        content: "Dokumentasi visual delapan alur pengguna Early Investment Take Over.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

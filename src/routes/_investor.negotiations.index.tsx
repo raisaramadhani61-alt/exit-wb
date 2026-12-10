@@ -2,14 +2,23 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { ChevronRight, Handshake, Hourglass, MessagesSquare } from "lucide-react";
 import { useState } from "react";
 import { AppHeader } from "@/components/exit/AppHeader";
-import { EmptyState, InstrumentBadge, PageIntro, Panel, SegmentTabs, StatCard, StatusBadge } from "@/components/exit/ui";
+import {
+  EmptyState,
+  InstrumentBadge,
+  PageIntro,
+  Panel,
+  SegmentTabs,
+  StatCard,
+  StatusBadge,
+} from "@/components/exit/ui";
 import { formatDateTime, formatRupiah } from "@/lib/exit/format";
 import { partnerName } from "@/lib/exit/selectors";
 import { useExit } from "@/lib/exit/store";
 import type { Negotiation } from "@/lib/exit/types";
 
 const TITLE = "Negotiations — EXIT";
-const DESCRIPTION = "Kelola negosiasi harga take-over dengan pembeli dan penjual: chat, counter-offer, terima, atau tolak.";
+const DESCRIPTION =
+  "Kelola negosiasi harga take-over dengan pembeli dan penjual: chat, counter-offer, terima, atau tolak.";
 
 export const Route = createFileRoute("/_investor/negotiations/")({
   head: () => ({
@@ -26,7 +35,8 @@ export const Route = createFileRoute("/_investor/negotiations/")({
 });
 
 type Tab = "active" | "waiting" | "done" | "buyer" | "seller";
-const isActive = (n: Negotiation) => n.status === "Menunggu Anda" || n.status === "Menunggu Pihak Lain";
+const isActive = (n: Negotiation) =>
+  n.status === "Menunggu Anda" || n.status === "Menunggu Pihak Lain";
 
 function NegotiationsPage() {
   const s = useExit();
@@ -45,11 +55,29 @@ function NegotiationsPage() {
     <>
       <AppHeader search={false} />
       <main className="space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <PageIntro title="Negotiations" description="Negosiasikan harga take-over secara langsung dengan pihak lain." />
+        <PageIntro
+          title="Negotiations"
+          description="Negosiasikan harga take-over secara langsung dengan pihak lain."
+        />
         <div className="grid gap-4 sm:grid-cols-3">
-          <StatCard icon={MessagesSquare} label="Negosiasi Aktif" value={list.filter(isActive).length} hint="Sedang berlangsung" />
-          <StatCard icon={Hourglass} label="Menunggu Respons Anda" value={list.filter(filters.waiting).length} hint="Perlu tindakan" />
-          <StatCard icon={Handshake} label="Selesai" value={list.filter(filters.done).length} hint="Disepakati atau ditolak" />
+          <StatCard
+            icon={MessagesSquare}
+            label="Negosiasi Aktif"
+            value={list.filter(isActive).length}
+            hint="Sedang berlangsung"
+          />
+          <StatCard
+            icon={Hourglass}
+            label="Menunggu Respons Anda"
+            value={list.filter(filters.waiting).length}
+            hint="Perlu tindakan"
+          />
+          <StatCard
+            icon={Handshake}
+            label="Selesai"
+            value={list.filter(filters.done).length}
+            hint="Disepakati atau ditolak"
+          />
         </div>
         <Panel bodyClassName="p-0">
           <div className="p-5">
@@ -58,15 +86,31 @@ function NegotiationsPage() {
               onChange={setTab}
               options={[
                 { value: "active", label: "Aktif", count: list.filter(isActive).length },
-                { value: "waiting", label: "Menunggu Anda", count: list.filter(filters.waiting).length },
+                {
+                  value: "waiting",
+                  label: "Menunggu Anda",
+                  count: list.filter(filters.waiting).length,
+                },
                 { value: "done", label: "Selesai", count: list.filter(filters.done).length },
-                { value: "buyer", label: "Sebagai Pembeli", count: list.filter(filters.buyer).length },
-                { value: "seller", label: "Sebagai Penjual", count: list.filter(filters.seller).length },
+                {
+                  value: "buyer",
+                  label: "Sebagai Pembeli",
+                  count: list.filter(filters.buyer).length,
+                },
+                {
+                  value: "seller",
+                  label: "Sebagai Penjual",
+                  count: list.filter(filters.seller).length,
+                },
               ]}
             />
           </div>
           {rows.length === 0 ? (
-            <EmptyState icon={MessagesSquare} title="Tidak ada negosiasi" description="Negosiasi muncul saat Anda menawar di bawah harga atau ada pembeli yang menawar posisi Anda." />
+            <EmptyState
+              icon={MessagesSquare}
+              title="Tidak ada negosiasi"
+              description="Negosiasi muncul saat Anda menawar di bawah harga atau ada pembeli yang menawar posisi Anda."
+            />
           ) : (
             <ul className="divide-y border-t">
               {rows.map((n) => {
@@ -87,21 +131,30 @@ function NegotiationsPage() {
                         </div>
                         <p className="mt-1 font-semibold text-navy">{n.title}</p>
                         <p className="text-xs text-muted-foreground">
-                          Pembeli {n.buyerName} · Penjual {n.sellerName} · {partnerName(s, n.partnerId)}
+                          Pembeli {n.buyerName} · Penjual {n.sellerName} ·{" "}
+                          {partnerName(s, n.partnerId)}
                         </p>
-                        {last && <p className="mt-1 truncate text-sm text-foreground/70">{last.text}</p>}
+                        {last && (
+                          <p className="mt-1 truncate text-sm text-foreground/70">{last.text}</p>
+                        )}
                       </div>
                       <div className="num text-sm">
                         <p className="text-xs text-muted-foreground">Harga awal</p>
-                        <p className="font-semibold text-foreground/80">{formatRupiah(n.initialPrice)}</p>
+                        <p className="font-semibold text-foreground/80">
+                          {formatRupiah(n.initialPrice)}
+                        </p>
                       </div>
                       <div className="num text-sm">
-                        <p className="text-xs text-muted-foreground">Usulan terakhir ({n.latestBy === "me" ? "Anda" : n.counterparty})</p>
+                        <p className="text-xs text-muted-foreground">
+                          Usulan terakhir ({n.latestBy === "me" ? "Anda" : n.counterparty})
+                        </p>
                         <p className="font-bold text-navy">{formatRupiah(n.latestPrice)}</p>
                       </div>
                       <div className="flex items-center gap-3 md:flex-col md:items-end">
                         <StatusBadge status={n.status} />
-                        <span className="text-xs text-muted-foreground">{formatDateTime(n.lastActivity)}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {formatDateTime(n.lastActivity)}
+                        </span>
                         <ChevronRight className="hidden size-4 text-gold-dark md:block" />
                       </div>
                     </Link>

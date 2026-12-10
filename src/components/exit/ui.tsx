@@ -81,7 +81,9 @@ export function StatCard({
       </div>
       <div className="min-w-0">
         <p className="text-sm font-medium text-foreground/80">{label}</p>
-        <p className="num mt-0.5 truncate text-[22px] font-extrabold leading-tight text-navy">{value}</p>
+        <p className="num mt-0.5 truncate text-[22px] font-extrabold leading-tight text-navy">
+          {value}
+        </p>
         {(delta || hint) && (
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
             {delta && <span className="font-semibold text-success">{delta}</span>}
@@ -105,7 +107,9 @@ export function PageIntro({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-[26px] font-extrabold leading-tight text-navy sm:text-[30px]">{title}</h1>
+        <h1 className="text-[26px] font-extrabold leading-tight text-navy sm:text-[30px]">
+          {title}
+        </h1>
         {description && <p className="mt-1 text-[15px] text-foreground/75">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -263,7 +267,11 @@ export function MatchPill({ score, className }: { score: number; className?: str
 
 export function matchTextClass(score: number) {
   const level = matchLevel(score);
-  return level === "high" ? "text-success" : level === "moderate" ? "text-gold-dark" : "text-warning";
+  return level === "high"
+    ? "text-success"
+    : level === "moderate"
+      ? "text-gold-dark"
+      : "text-warning";
 }
 
 export function matchBarClass(score: number) {
@@ -282,7 +290,13 @@ const PARTNER_ICON: Record<Partner["icon"], LucideIcon> = {
   gem: Gem,
 };
 
-export function PartnerMark({ partner, size = "md" }: { partner: Partner; size?: "sm" | "md" | "lg" }) {
+export function PartnerMark({
+  partner,
+  size = "md",
+}: {
+  partner: Partner;
+  size?: "sm" | "md" | "lg";
+}) {
   const Icon = PARTNER_ICON[partner.icon];
   return (
     <span
@@ -314,7 +328,9 @@ export function PartnerName({
     <span className={cn("inline-flex items-center gap-1.5", className)}>
       {showMark && <PartnerMark partner={partner} size="sm" />}
       <span className="font-semibold">{partner.name}</span>
-      {partner.verified && <BadgeCheck className="size-4 text-success" aria-label="Mitra terverifikasi" />}
+      {partner.verified && (
+        <BadgeCheck className="size-4 text-success" aria-label="Mitra terverifikasi" />
+      )}
     </span>
   );
 }
@@ -378,8 +394,16 @@ export function KeyValue({
   );
 }
 
-export function SimulationNote({ children, className }: { children: ReactNode; className?: string }) {
+export function SimulationNote({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <p className={cn("rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground", className)}>{children}</p>
+    <p className={cn("rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground", className)}>
+      {children}
+    </p>
   );
 }

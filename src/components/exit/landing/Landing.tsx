@@ -16,8 +16,21 @@ export function Landing() {
   return (
     <div className="lp" ref={ref}>
       <Nav />
-      <Hero /><CaraKerja /><Fitur /><Faq /><AboutUs /><KebijakanPrivasi />
-      <footer><div className="wrap"><span className="logo"><Logo tone="light" withTagline={false} /></span><span>Your Investment, Your Exit.</span><span>© 2026 EXIT</span></div></footer>
+      <Hero />
+      <CaraKerja />
+      <Fitur />
+      <Faq />
+      <AboutUs />
+      <KebijakanPrivasi />
+      <footer>
+        <div className="wrap">
+          <span className="logo">
+            <Logo tone="light" withTagline={false} />
+          </span>
+          <span>Your Investment, Your Exit.</span>
+          <span>© 2026 EXIT</span>
+        </div>
+      </footer>
     </div>
   );
 }

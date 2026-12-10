@@ -32,8 +32,22 @@ export interface Database {
     Tables: {
       kyc_profiles: Table<KycProfileRow, Partial<KycProfileRow> & Pick<KycProfileRow, "user_id">>;
       kyc_reviews: Table<
-        { id: string; user_id: string; admin_id: string; action: string; reason: string | null; created_at: string },
-        { id?: string; user_id: string; admin_id: string; action: string; reason?: string | null; created_at?: string }
+        {
+          id: string;
+          user_id: string;
+          admin_id: string;
+          action: string;
+          reason: string | null;
+          created_at: string;
+        },
+        {
+          id?: string;
+          user_id: string;
+          admin_id: string;
+          action: string;
+          reason?: string | null;
+          created_at?: string;
+        }
       >;
     };
     Views: Record<string, never>;

@@ -101,6 +101,10 @@ function findPartner(partnerId: string) {
   return partnerRegistry.find((partner) => partner.id === partnerId);
 }
 
+function partnerRegistrationKey(partnerId: string, investorId: string): string {
+  return `${partnerId}:${encodeURIComponent(investorId.trim().toLowerCase())}`;
+}
+
 function findAccount(
   state: SimulationState,
   partnerId: string,
@@ -150,7 +154,7 @@ function createAccount(partnerId: string, investorId: string, now: string): Stor
 }
 
 function schedulePartnerSideVerification(
-  partnerId: string,
+  registrationKey: string,
   registration: PartnerSideRegistration,
 ): void {
   const elapsed = Date.now() - Date.parse(registration.registeredAt);
@@ -158,7 +162,7 @@ function schedulePartnerSideVerification(
 
   window.setTimeout(() => {
     const state = readPartnerSide();
-    const currentRegistration = state[partnerId];
+    const currentRegistration = state[registrationKey];
     if (
       !currentRegistration ||
       currentRegistration.registeredAt !== registration.registeredAt ||
@@ -167,7 +171,7 @@ function schedulePartnerSideVerification(
       return;
     }
 
-    state[partnerId] = { ...currentRegistration, verifiedAt: timestamp() };
+    state[registrationKey] = { ...currentRegistration, verifiedAt: timestamp() };
     writePartnerSide(state);
   }, remaining);
 }
@@ -195,16 +199,19 @@ function positionFor(partnerId: string, lastSyncedAt: string): PartnerPosition |
 
 export function registerSimulatedPartnerSide(
   partnerId: string,
+  investorId: string,
 ): PartnerAdapterResult<PartnerSideRegistration> {
   const unavailable = unavailableInProduction<PartnerSideRegistration>();
   if (unavailable) return unavailable;
   if (!findPartner(partnerId)) return unsupported("Mitra tidak ditemukan.");
+  if (!investorId.trim()) return unsupported("Identitas Buyer tidak tersedia.");
 
   const registration = { registeredAt: timestamp(), verifiedAt: null };
   const state = readPartnerSide();
-  state[partnerId] = registration;
+  const registrationKey = partnerRegistrationKey(partnerId, investorId);
+  state[registrationKey] = registration;
   writePartnerSide(state);
-  schedulePartnerSideVerification(partnerId, registration);
+  schedulePartnerSideVerification(registrationKey, registration);
 
   return success(registration);
 }
@@ -234,7 +241,7 @@ export function disconnectSimulatedPartnerAccount(
   writeState(state);
 
   const partnerSide = readPartnerSide();
-  delete partnerSide[partnerId];
+  delete partnerSide[partnerRegistrationKey(partnerId, investorId)];
   writePartnerSide(partnerSide);
 
   const { pendingSince: _pendingSince, ...publicAccount } = account;
@@ -255,12 +262,14 @@ export const mockPartnerAdapter: PartnerAdapter = {
     return success(partner.capabilities);
   },
 
-  async getRegistrationUrl(partnerId): Promise<PartnerAdapterResult<string>> {
+  async getRegistrationUrl(partnerId, investorId): Promise<PartnerAdapterResult<string>> {
     const unavailable = unavailableInProduction<string>();
     if (unavailable) return unavailable;
     if (!findPartner(partnerId)) return unsupported("Mitra tidak ditemukan.");
 
-    return success(`/mitra-simulasi/${partnerId}`);
+    if (!investorId.trim()) return unsupported("Identitas Buyer tidak tersedia.");
+    const query = new URLSearchParams({ investorId });
+    return success(`/mitra-simulasi/${partnerId}?${query.toString()}`);
   },
 
   async verifyPartnerAccount(partnerId, investorId): Promise<PartnerAdapterResult<PartnerAccount>> {
@@ -270,12 +279,13 @@ export const mockPartnerAdapter: PartnerAdapter = {
 
     const now = timestamp();
     const partnerSide = readPartnerSide();
-    let registration = partnerSide[partnerId];
+    const registrationKey = partnerRegistrationKey(partnerId, investorId);
+    let registration = partnerSide[registrationKey];
     if (registration && registration.verifiedAt === null) {
-      schedulePartnerSideVerification(partnerId, registration);
+      schedulePartnerSideVerification(registrationKey, registration);
       if (Date.now() - Date.parse(registration.registeredAt) >= PARTNER_VERIFICATION_DELAY_MS) {
         registration = { ...registration, verifiedAt: now };
-        partnerSide[partnerId] = registration;
+        partnerSide[registrationKey] = registration;
         writePartnerSide(partnerSide);
       }
     }

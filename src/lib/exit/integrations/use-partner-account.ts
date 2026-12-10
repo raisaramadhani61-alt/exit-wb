@@ -39,29 +39,32 @@ export function usePartnerAccount(partnerId: string) {
   );
   const investorId = user.email;
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (): Promise<PartnerConnectionStatus | null> => {
     try {
       const result = await mockPartnerAdapter.verifyPartnerAccount(partnerId, investorId);
+
       if (!result.supported) {
         setReason(result.reason);
         setSyncFailed(true);
-        return;
+        return null;
       }
 
       setStatus(result.data.connectionStatus);
       setLastSyncedAt(result.lastSyncedAt);
       setSyncFailed(false);
       setReason(null);
+      return result.data.connectionStatus;
     } catch (error) {
       setReason(errorMessage(error));
       setSyncFailed(true);
+      return null;
     }
   }, [investorId, partnerId]);
 
   const startRegistration = useCallback(
     async (returnPath = "/marketplace"): Promise<string | null> => {
       try {
-        const result = await mockPartnerAdapter.getRegistrationUrl(partnerId);
+        const result = await mockPartnerAdapter.getRegistrationUrl(partnerId, investorId);
         if (!result.supported) {
           setReason(result.reason);
           return null;
@@ -76,7 +79,7 @@ export function usePartnerAccount(partnerId: string) {
         return null;
       }
     },
-    [partnerId],
+    [investorId, partnerId],
   );
 
   const disconnect = useCallback(() => {

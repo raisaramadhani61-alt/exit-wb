@@ -1,6 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { AlertTriangle, ArrowRight, CheckCircle2, Loader2, RotateCcw, Sparkles } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  Loader2,
+  RotateCcw,
+  Sparkles,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -77,7 +84,13 @@ function ChoiceRow<T>({
   );
 }
 
-export function AiAdvisor({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+export function AiAdvisor({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+}) {
   const s = useExit();
   const run = useServerFn(getAiRecommendations);
   const [goals, setGoals] = useState("");
@@ -143,7 +156,10 @@ export function AiAdvisor({ open, onOpenChange }: { open: boolean; onOpenChange:
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full overflow-y-auto border-l bg-background p-0 sm:max-w-[560px] [&>button]:z-20 [&>button]:text-on-navy">
+      <SheetContent
+        side="right"
+        className="w-full overflow-y-auto border-l bg-background p-0 sm:max-w-[560px] [&>button]:z-20 [&>button]:text-on-navy"
+      >
         <div className="sticky top-0 z-10 border-b bg-sidebar-gradient px-6 py-5 text-on-navy">
           <div className="flex items-center gap-3">
             <span className="grid size-10 place-items-center rounded-xl bg-gold-gradient text-navy">
@@ -190,8 +206,18 @@ export function AiAdvisor({ open, onOpenChange }: { open: boolean; onOpenChange:
                 </div>
               </div>
 
-              <ChoiceRow label="Anggaran per posisi" options={BUDGETS} value={budget} onChange={setBudget} />
-              <ChoiceRow label="Horizon investasi" options={HORIZONS} value={horizon} onChange={setHorizon} />
+              <ChoiceRow
+                label="Anggaran per posisi"
+                options={BUDGETS}
+                value={budget}
+                onChange={setBudget}
+              />
+              <ChoiceRow
+                label="Horizon investasi"
+                options={HORIZONS}
+                value={horizon}
+                onChange={setHorizon}
+              />
 
               <div className="flex items-center justify-between rounded-xl border bg-card px-4 py-3 text-sm">
                 <span className="text-foreground/75">Profil risiko Anda</span>
@@ -199,12 +225,21 @@ export function AiAdvisor({ open, onOpenChange }: { open: boolean; onOpenChange:
               </div>
 
               {error && (
-                <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-destructive">
+                <p
+                  role="alert"
+                  className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-destructive"
+                >
                   {error}
                 </p>
               )}
 
-              <Button variant="gold" size="lg" className="w-full" onClick={submit} disabled={loading}>
+              <Button
+                variant="gold"
+                size="lg"
+                className="w-full"
+                onClick={submit}
+                disabled={loading}
+              >
                 {loading ? (
                   <>
                     <Loader2 className="animate-spin" /> Menganalisis {candidates.length} penawaran…
@@ -216,7 +251,9 @@ export function AiAdvisor({ open, onOpenChange }: { open: boolean; onOpenChange:
                 )}
               </Button>
               {loading && (
-                <p className="text-center text-xs text-muted-foreground">Biasanya memerlukan 20–40 detik.</p>
+                <p className="text-center text-xs text-muted-foreground">
+                  Biasanya memerlukan 20–40 detik.
+                </p>
               )}
             </>
           )}
@@ -224,8 +261,12 @@ export function AiAdvisor({ open, onOpenChange }: { open: boolean; onOpenChange:
           {result && (
             <>
               <div className="rounded-xl border border-gold/30 bg-beige/50 p-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-gold-dark">Ringkasan</p>
-                <p className="mt-1.5 text-sm leading-relaxed text-foreground/85">{result.summary}</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-gold-dark">
+                  Ringkasan
+                </p>
+                <p className="mt-1.5 text-sm leading-relaxed text-foreground/85">
+                  {result.summary}
+                </p>
               </div>
 
               <ol className="space-y-4">
@@ -249,7 +290,12 @@ export function AiAdvisor({ open, onOpenChange }: { open: boolean; onOpenChange:
                               <span className="mr-1 text-gold-dark">{i + 1}.</span>
                               {l.title}
                             </p>
-                            <span className={cn("num shrink-0 text-lg font-extrabold", matchTextClass(r.fit))}>
+                            <span
+                              className={cn(
+                                "num shrink-0 text-lg font-extrabold",
+                                matchTextClass(r.fit),
+                              )}
+                            >
                               {r.fit}%
                             </span>
                           </div>
@@ -262,12 +308,17 @@ export function AiAdvisor({ open, onOpenChange }: { open: boolean; onOpenChange:
                             <span>{l.tenorRemaining} bln</span>
                           </div>
                           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-                            <div className={cn("h-full rounded-full", matchBarClass(r.fit))} style={{ width: `${r.fit}%` }} />
+                            <div
+                              className={cn("h-full rounded-full", matchBarClass(r.fit))}
+                              style={{ width: `${r.fit}%` }}
+                            />
                           </div>
                         </div>
                       </div>
                       <div className="space-y-3 border-t bg-ivory/60 px-4 py-3.5">
-                        {r.headline && <p className="text-sm font-semibold text-navy">{r.headline}</p>}
+                        {r.headline && (
+                          <p className="text-sm font-semibold text-navy">{r.headline}</p>
+                        )}
                         <ul className="space-y-1.5">
                           {r.reasons.map((t) => (
                             <li key={t} className="flex gap-2 text-sm text-foreground/80">

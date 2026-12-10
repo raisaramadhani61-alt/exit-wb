@@ -8,18 +8,26 @@ const NOW = new Date("2026-11-16T08:00:00.000Z");
 describe("portfolio performance series", () => {
   it("ends at the total returns received across held positions", () => {
     const series = performanceSeries(seedPositions, 6, NOW);
-    const earned = seedPositions.filter((p) => p.status !== "Dialihkan").reduce((a, p) => a + p.earned, 0);
+    const earned = seedPositions
+      .filter((p) => p.status !== "Dialihkan")
+      .reduce((a, p) => a + p.earned, 0);
     expect(series).toHaveLength(6);
     expect(series.at(-1)!.earned).toBe(earned);
   });
 
   it("never decreases month over month", () => {
     const series = performanceSeries(seedPositions, 12, NOW);
-    for (let i = 1; i < series.length; i++) expect(series[i]!.earned).toBeGreaterThanOrEqual(series[i - 1]!.earned);
+    for (let i = 1; i < series.length; i++)
+      expect(series[i]!.earned).toBeGreaterThanOrEqual(series[i - 1]!.earned);
   });
 
   it("excludes transferred (Dialihkan) positions", () => {
-    const moved: Position = { ...seedPositions[0]!, id: "x", status: "Dialihkan", earned: 9_000_000 };
+    const moved: Position = {
+      ...seedPositions[0]!,
+      id: "x",
+      status: "Dialihkan",
+      earned: 9_000_000,
+    };
     const a = performanceSeries(seedPositions, 6, NOW).at(-1)!.earned;
     const b = performanceSeries([...seedPositions, moved], 6, NOW).at(-1)!.earned;
     expect(b).toBe(a);

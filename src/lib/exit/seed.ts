@@ -28,7 +28,8 @@ export const partners: Partner[] = [
     name: "Danamas",
     tagline: "Pendanaan digital untuk kebutuhan produktif",
     instruments: ["P2P"],
-    description: "Platform LPBBTI yang mempertemukan pemberi dana dan penerima dana melalui layanan pendanaan berbasis teknologi informasi.",
+    description:
+      "Platform LPBBTI yang mempertemukan pemberi dana dan penerima dana melalui layanan pendanaan berbasis teknologi informasi.",
     license: "Tercantum dalam direktori OJK per 14 Agustus 2026",
     licenseNo: "KEP-49/D.05/2017",
     founded: 2017,
@@ -46,7 +47,8 @@ export const partners: Partner[] = [
     name: "Amartha",
     tagline: "Pendanaan produktif bagi usaha mikro",
     instruments: ["P2P"],
-    description: "Platform pendanaan digital yang berfokus pada pemberdayaan usaha mikro dan perempuan pengusaha di Indonesia.",
+    description:
+      "Platform pendanaan digital yang berfokus pada pemberdayaan usaha mikro dan perempuan pengusaha di Indonesia.",
     license: "Tercantum dalam direktori OJK per 14 Agustus 2026",
     licenseNo: "KEP-46/D.05/2019",
     founded: 2019,
@@ -64,7 +66,8 @@ export const partners: Partner[] = [
     name: "Dompet Kilat",
     tagline: "Solusi pendanaan melalui platform digital",
     instruments: ["P2P"],
-    description: "Penyelenggara layanan pendanaan bersama berbasis teknologi informasi yang mempertemukan pemberi dan penerima dana.",
+    description:
+      "Penyelenggara layanan pendanaan bersama berbasis teknologi informasi yang mempertemukan pemberi dan penerima dana.",
     license: "Tercantum dalam direktori OJK per 14 Agustus 2026",
     licenseNo: "KEP-47/D.05/2019",
     founded: 2019,
@@ -82,7 +85,8 @@ export const partners: Partner[] = [
     name: "Boost",
     tagline: "Pendanaan berbasis teknologi",
     instruments: ["P2P"],
-    description: "Penyelenggara LPBBTI yang menyediakan layanan pendanaan melalui sistem elektronik.",
+    description:
+      "Penyelenggara LPBBTI yang menyediakan layanan pendanaan melalui sistem elektronik.",
     license: "Tercantum dalam direktori OJK per 14 Agustus 2026",
     licenseNo: "KEP-48/D.05/2019",
     founded: 2019,
@@ -100,7 +104,8 @@ export const partners: Partner[] = [
     name: "Tokomodal",
     tagline: "Pendanaan untuk mendukung pelaku usaha",
     instruments: ["P2P"],
-    description: "Platform LPBBTI yang menyediakan layanan pendanaan berbasis teknologi informasi bagi kebutuhan usaha.",
+    description:
+      "Platform LPBBTI yang menyediakan layanan pendanaan berbasis teknologi informasi bagi kebutuhan usaha.",
     license: "Tercantum dalam direktori OJK per 14 Agustus 2026",
     licenseNo: "KEP-49/D.05/2019",
     founded: 2019,
@@ -118,7 +123,8 @@ export const partners: Partner[] = [
     name: "Modalku",
     tagline: "Pendanaan digital untuk pertumbuhan UKM",
     instruments: ["P2P"],
-    description: "Platform pendanaan digital yang menyediakan akses pembiayaan bagi usaha kecil dan menengah.",
+    description:
+      "Platform pendanaan digital yang menyediakan akses pembiayaan bagi usaha kecil dan menengah.",
     license: "Tercantum dalam direktori OJK per 14 Agustus 2026",
     licenseNo: "KEP-81/D.05/2019",
     founded: 2019,
@@ -136,7 +142,8 @@ export const partners: Partner[] = [
     name: "KTA Kilat",
     tagline: "Layanan pendanaan berbasis teknologi",
     instruments: ["P2P"],
-    description: "Penyelenggara LPBBTI yang menyediakan layanan pendanaan melalui sistem elektronik.",
+    description:
+      "Penyelenggara LPBBTI yang menyediakan layanan pendanaan melalui sistem elektronik.",
     license: "Tercantum dalam direktori OJK per 14 Agustus 2026",
     licenseNo: "KEP-82/D.05/2019",
     founded: 2019,
@@ -154,7 +161,8 @@ export const partners: Partner[] = [
     name: "Kredit Pintar",
     tagline: "Layanan pendanaan digital",
     instruments: ["P2P"],
-    description: "Penyelenggara layanan pendanaan bersama berbasis teknologi informasi melalui sistem elektronik.",
+    description:
+      "Penyelenggara layanan pendanaan bersama berbasis teknologi informasi melalui sistem elektronik.",
     license: "Tercantum dalam direktori OJK per 14 Agustus 2026",
     licenseNo: "KEP-83/D.05/2019",
     founded: 2019,
@@ -172,7 +180,8 @@ export const partners: Partner[] = [
     name: "Finmas",
     tagline: "Pendanaan melalui layanan digital",
     instruments: ["P2P"],
-    description: "Penyelenggara LPBBTI yang mempertemukan pemberi dana dan penerima dana melalui sistem elektronik.",
+    description:
+      "Penyelenggara LPBBTI yang mempertemukan pemberi dana dan penerima dana melalui sistem elektronik.",
     license: "Tercantum dalam direktori OJK per 14 Agustus 2026",
     licenseNo: "KEP-85/D.05/2019",
     founded: 2019,
@@ -190,7 +199,8 @@ export const partners: Partner[] = [
     name: "KlikA2C",
     tagline: "Pendanaan digital untuk kebutuhan produktif",
     instruments: ["P2P"],
-    description: "Penyelenggara layanan pendanaan bersama berbasis teknologi informasi melalui platform elektronik.",
+    description:
+      "Penyelenggara layanan pendanaan bersama berbasis teknologi informasi melalui platform elektronik.",
     license: "Tercantum dalam direktori OJK per 14 Agustus 2026",
     licenseNo: "KEP-87/D.05/2019",
     founded: 2019,
@@ -212,7 +222,8 @@ export const partners: Partner[] = [
     name: "Santara",
     tagline: "Pendanaan usaha melalui penawaran efek",
     instruments: ["SCF"],
-    description: "Penyelenggara equity crowdfunding yang memfasilitasi perusahaan dalam memperoleh pendanaan melalui penawaran efek kepada investor.",
+    description:
+      "Penyelenggara equity crowdfunding yang memfasilitasi perusahaan dalam memperoleh pendanaan melalui penawaran efek kepada investor.",
     license: "Tercantum berizin dalam laporan OJK Triwulan IV-2025",
     licenseNo: "Tanggal izin OJK: 06-09-2019",
     founded: 2019,
@@ -230,7 +241,8 @@ export const partners: Partner[] = [
     name: "LandX",
     tagline: "Investasi dan pendanaan berbasis efek",
     instruments: ["SCF"],
-    description: "Penyelenggara equity crowdfunding yang menyediakan sarana pendanaan perusahaan melalui penawaran efek kepada investor.",
+    description:
+      "Penyelenggara equity crowdfunding yang menyediakan sarana pendanaan perusahaan melalui penawaran efek kepada investor.",
     license: "Tercantum berizin dalam laporan OJK Triwulan IV-2025",
     licenseNo: "Tanggal izin OJK: 23-12-2020",
     founded: 2020,
@@ -248,7 +260,8 @@ export const partners: Partner[] = [
     name: "Danasaham",
     tagline: "Pendanaan perusahaan melalui efek",
     instruments: ["SCF"],
-    description: "Penyelenggara securities crowdfunding yang memfasilitasi penawaran efek perusahaan kepada investor melalui platform digital.",
+    description:
+      "Penyelenggara securities crowdfunding yang memfasilitasi penawaran efek perusahaan kepada investor melalui platform digital.",
     license: "Tercantum berizin dalam laporan OJK Triwulan IV-2025",
     licenseNo: "Tanggal izin OJK: 14-04-2021",
     founded: 2021,
@@ -266,7 +279,8 @@ export const partners: Partner[] = [
     name: "Shafiq",
     tagline: "Pendanaan efek berbasis prinsip syariah",
     instruments: ["SCF"],
-    description: "Penyelenggara securities crowdfunding yang menawarkan layanan urun dana berbasis prinsip syariah.",
+    description:
+      "Penyelenggara securities crowdfunding yang menawarkan layanan urun dana berbasis prinsip syariah.",
     license: "Tercantum berizin dalam laporan OJK Triwulan IV-2025",
     licenseNo: "Tanggal izin OJK: 19-08-2021",
     founded: 2021,
@@ -284,7 +298,8 @@ export const partners: Partner[] = [
     name: "Bizhare",
     tagline: "Pendanaan bisnis melalui securities crowdfunding",
     instruments: ["SCF"],
-    description: "Platform securities crowdfunding yang mempertemukan penerbit efek dengan investor untuk mendukung pendanaan usaha.",
+    description:
+      "Platform securities crowdfunding yang mempertemukan penerbit efek dengan investor untuk mendukung pendanaan usaha.",
     license: "Tercantum berizin dalam laporan OJK Triwulan IV-2025",
     licenseNo: "Tanggal izin OJK: 23-08-2021",
     founded: 2021,
@@ -302,7 +317,8 @@ export const partners: Partner[] = [
     name: "FundEx",
     tagline: "Alternatif pendanaan melalui penawaran efek",
     instruments: ["SCF"],
-    description: "Penyelenggara securities crowdfunding yang menyediakan sarana penggalangan dana perusahaan melalui penawaran efek.",
+    description:
+      "Penyelenggara securities crowdfunding yang menyediakan sarana penggalangan dana perusahaan melalui penawaran efek.",
     license: "Tercantum berizin dalam laporan OJK Triwulan IV-2025",
     licenseNo: "Tanggal izin OJK: 06-09-2021",
     founded: 2021,
@@ -320,7 +336,8 @@ export const partners: Partner[] = [
     name: "Ekuid",
     tagline: "Pendanaan usaha melalui platform efek",
     instruments: ["SCF"],
-    description: "Penyelenggara securities crowdfunding yang memfasilitasi perusahaan dalam menghimpun dana melalui penawaran efek.",
+    description:
+      "Penyelenggara securities crowdfunding yang memfasilitasi perusahaan dalam menghimpun dana melalui penawaran efek.",
     license: "Tercantum berizin dalam laporan OJK Triwulan IV-2025",
     licenseNo: "Tanggal izin OJK: 09-02-2022",
     founded: 2022,
@@ -338,7 +355,8 @@ export const partners: Partner[] = [
     name: "LBS Urun Dana",
     tagline: "Pendanaan usaha melalui mekanisme urun dana",
     instruments: ["SCF"],
-    description: "Penyelenggara securities crowdfunding yang mempertemukan penerbit efek dan investor melalui sistem elektronik.",
+    description:
+      "Penyelenggara securities crowdfunding yang mempertemukan penerbit efek dan investor melalui sistem elektronik.",
     license: "Tercantum berizin dalam laporan OJK Triwulan IV-2025",
     licenseNo: "Tanggal izin OJK: 18-03-2022",
     founded: 2022,
@@ -356,7 +374,8 @@ export const partners: Partner[] = [
     name: "Crowddana",
     tagline: "Investasi melalui penawaran efek digital",
     instruments: ["SCF"],
-    description: "Penyelenggara securities crowdfunding yang menyediakan sarana pendanaan perusahaan melalui penawaran efek kepada investor.",
+    description:
+      "Penyelenggara securities crowdfunding yang menyediakan sarana pendanaan perusahaan melalui penawaran efek kepada investor.",
     license: "Tercantum berizin dalam laporan OJK Triwulan IV-2025",
     licenseNo: "Tanggal izin OJK: 06-12-2022",
     founded: 2022,
@@ -374,7 +393,8 @@ export const partners: Partner[] = [
     name: "Visiku",
     tagline: "Pendanaan perusahaan melalui penawaran efek",
     instruments: ["SCF"],
-    description: "Penyelenggara securities crowdfunding yang menyediakan fasilitas urun dana melalui penawaran efek kepada investor.",
+    description:
+      "Penyelenggara securities crowdfunding yang menyediakan fasilitas urun dana melalui penawaran efek kepada investor.",
     license: "Tercantum berizin dalam laporan OJK Triwulan IV-2025",
     licenseNo: "Tanggal izin OJK: 07-12-2022",
     founded: 2022,
@@ -387,6 +407,7 @@ export const partners: Partner[] = [
     mark: "gold",
     icon: "landmark",
   },
+
 ];
 
 interface ListingSeed {
@@ -723,6 +744,58 @@ export const seedListings: Listing[] = [
     collateral: "Piutang BPJS dan asuransi swasta.",
   }),
 ];
+
+
+seedListings.push(
+  {
+    ...seedListings[0]!,
+    id: "mk-13",
+    title: "Pembiayaan Modal Usaha Mikro",
+    partnerId: "kta-kilat",
+  } ,
+  {
+    ...seedListings[1]!,
+    id: "mk-14",
+    title: "Pendanaan Ekspansi Usaha Ritel",
+    partnerId: "kredit-pintar",
+  } ,
+  {
+    ...seedListings[4]!,
+    id: "mk-15",
+    title: "Pembiayaan Armada Distribusi",
+    partnerId: "finmas",
+  },
+  {
+    ...seedListings[5]!,
+    id: "mk-16",
+    title: "Pendanaan Pengembangan UMKM",
+    partnerId: "klika2c",
+  },
+  {
+    ...seedListings[2]!,
+    id: "mk-17",
+    title: "Pendanaan Proyek Pertanian",
+    partnerId: "ekuid",
+  },
+  {
+    ...seedListings[3]!,
+    id: "mk-18",
+    title: "Pembiayaan Infrastruktur Daerah",
+    partnerId: "lbs-urun-dana",
+  },
+  {
+    ...seedListings[6]!,
+    id: "mk-19",
+    title: "Pendanaan Pengembangan Agribisnis",
+    partnerId: "crowddana",
+  },
+  {
+    ...seedListings[8]!,
+    id: "mk-20",
+    title: "Pembiayaan Proyek Perumahan",
+    partnerId: "visiku",
+  },
+);
 
 export const seedPositions: Position[] = [
   {

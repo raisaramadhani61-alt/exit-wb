@@ -1,11 +1,37 @@
-import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { formatPercent, formatRupiah, formatRupiahShort } from "@/lib/exit/format";
 import type { AllocationSlice, PerformancePoint } from "@/lib/exit/portfolio";
 
 /** Slice colours follow the approved design: navy, gold, steel, then softer tints. */
-export const SLICE_COLORS = ["var(--navy)", "var(--gold)", "var(--steel-soft)", "var(--steel)", "var(--gold-light)", "var(--navy-line)"];
+export const SLICE_COLORS = [
+  "var(--navy)",
+  "var(--gold)",
+  "var(--steel-soft)",
+  "var(--steel)",
+  "var(--gold-light)",
+  "var(--navy-line)",
+];
 
-export function AllocationDonut({ slices, centerLabel, centerValue }: { slices: AllocationSlice[]; centerLabel: string; centerValue: string }) {
+export function AllocationDonut({
+  slices,
+  centerLabel,
+  centerValue,
+}: {
+  slices: AllocationSlice[];
+  centerLabel: string;
+  centerValue: string;
+}) {
   return (
     <div className="flex flex-col items-center gap-6 sm:flex-row">
       <div className="relative size-[190px] shrink-0">
@@ -39,15 +65,26 @@ export function AllocationDonut({ slices, centerLabel, centerValue }: { slices: 
       <ul className="w-full min-w-0 flex-1 divide-y">
         {slices.map((s, i) => (
           <li key={s.key} className="flex items-center gap-3 py-2.5 text-sm">
-            <span className="size-3 shrink-0 rounded-[3px]" style={{ background: SLICE_COLORS[i % SLICE_COLORS.length] }} />
+            <span
+              className="size-3 shrink-0 rounded-[3px]"
+              style={{ background: SLICE_COLORS[i % SLICE_COLORS.length] }}
+            />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold text-navy">{s.label}</span>
-              <span className="num block text-xs text-muted-foreground">{formatRupiah(s.value)}</span>
+              <span className="num block text-xs text-muted-foreground">
+                {formatRupiah(s.value)}
+              </span>
             </span>
-            <span className="num shrink-0 text-right font-bold text-navy">{formatPercent(s.percent, 0)}</span>
+            <span className="num shrink-0 text-right font-bold text-navy">
+              {formatPercent(s.percent, 0)}
+            </span>
           </li>
         ))}
-        {slices.length === 0 && <li className="py-6 text-center text-sm text-muted-foreground">Belum ada posisi aktif.</li>}
+        {slices.length === 0 && (
+          <li className="py-6 text-center text-sm text-muted-foreground">
+            Belum ada posisi aktif.
+          </li>
+        )}
       </ul>
     </div>
   );
@@ -65,7 +102,12 @@ export function PerformanceChart({ data }: { data: PerformancePoint[] }) {
             </linearGradient>
           </defs>
           <CartesianGrid vertical={false} stroke="var(--border)" />
-          <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 12 }} />
+          <XAxis
+            dataKey="label"
+            tickLine={false}
+            axisLine={false}
+            tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+          />
           <YAxis
             width={64}
             tickLine={false}

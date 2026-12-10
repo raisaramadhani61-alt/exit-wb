@@ -1,7 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "./types";
 
-const supabaseUrl = import.meta.env["VITE_SUPABASE_URL"] || "https://hoshnqmmmwgqjysioweq.supabase.co";
+const supabaseUrl =
+  import.meta.env["VITE_SUPABASE_URL"] || "https://hoshnqmmmwgqjysioweq.supabase.co";
 const supabaseKey =
   import.meta.env["VITE_SUPABASE_ANON_KEY"] ||
   import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
@@ -11,8 +12,6 @@ export const hasSupabaseConfig = Boolean(supabaseUrl && supabaseKey);
 
 export function requireSupabaseConfig() {}
 
-export const supabase = createClient<Database>(
-  supabaseUrl,
-  supabaseKey,
-  { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } },
-);
+export const supabase = createClient<Database>(supabaseUrl, supabaseKey, {
+  auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true },
+});

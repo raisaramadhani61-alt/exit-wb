@@ -22,12 +22,14 @@ export const Route = createFileRoute("/_investor/marketplace/")({
       { title: "Marketplace — EXIT" },
       {
         name: "description",
-        content: "Temukan peluang take-over posisi P2P Lending dan SCF dari platform mitra terpercaya EXIT.",
+        content:
+          "Temukan peluang take-over posisi P2P Lending dan SCF dari platform mitra terpercaya EXIT.",
       },
       { property: "og:title", content: "Marketplace — EXIT" },
       {
         property: "og:description",
-        content: "Temukan peluang take-over posisi P2P Lending dan SCF dari platform mitra terpercaya EXIT.",
+        content:
+          "Temukan peluang take-over posisi P2P Lending dan SCF dari platform mitra terpercaya EXIT.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -97,12 +99,26 @@ function Marketplace() {
   const [view, setView] = useState<"grid" | "list">("grid");
   const aiOpen = search.ai === true;
   const setAiOpen = (v: boolean) =>
-    navigate({ search: (prev) => ({ ...(prev.q ? { q: prev.q } : {}), ...(v ? { ai: true } : {}) }), replace: true });
+    navigate({
+      search: (prev) => ({ ...(prev.q ? { q: prev.q } : {}), ...(v ? { ai: true } : {}) }),
+      replace: true,
+    });
 
   const update = <K extends keyof typeof DEFAULT_FILTERS>(k: K, v: (typeof DEFAULT_FILTERS)[K]) =>
     setF((prev) => ({ ...prev, [k]: v }));
 
-  const available = useMemo(() => s.listings.filter((l) => l.status !== "Terjual"), [s.listings]);
+  const available = useMemo(() => {
+    const buyerId = s.session.userId;
+
+    const appliedListingIds = new Set(
+      s.requests
+        .filter((r) => r.buyerId === buyerId && !["Ditolak", "Selesai"].includes(r.status))
+        .map((r) => r.listingId)
+        .filter((id): id is string => Boolean(id)),
+    );
+
+    return s.listings.filter((l) => l.status !== "Terjual" && !appliedListingIds.has(l.id));
+  }, [s.listings, s.requests, s.session.userId]);
   const counts = useMemo(
     () => ({
       all: available.length,
@@ -135,13 +151,14 @@ function Marketplace() {
         }
         return true;
       });
-    const sorters: Record<string, (a: (typeof list)[number], b: (typeof list)[number]) => number> = {
-      newest: (a, b) => b.l.listedAt.localeCompare(a.l.listedAt),
-      return: (a, b) => b.l.returnRate - a.l.returnRate,
-      price: (a, b) => a.l.transferPrice - b.l.transferPrice,
-      tenor: (a, b) => a.l.tenorRemaining - b.l.tenorRemaining,
-      match: (a, b) => b.match - a.match,
-    };
+    const sorters: Record<string, (a: (typeof list)[number], b: (typeof list)[number]) => number> =
+      {
+        newest: (a, b) => b.l.listedAt.localeCompare(a.l.listedAt),
+        return: (a, b) => b.l.returnRate - a.l.returnRate,
+        price: (a, b) => a.l.transferPrice - b.l.transferPrice,
+        tenor: (a, b) => a.l.tenorRemaining - b.l.tenorRemaining,
+        match: (a, b) => b.match - a.match,
+      };
     list.sort((a, b) => (prioritize ? b.match - a.match : 0) || sorters[sort]!(a, b));
     return list;
   }, [available, category, f, query, prioritize, sort, s]);
@@ -165,7 +182,9 @@ function Marketplace() {
       <main className="space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
           <div>
-            <h1 className="text-[30px] font-extrabold leading-tight text-navy sm:text-[34px]">Marketplace</h1>
+            <h1 className="text-[30px] font-extrabold leading-tight text-navy sm:text-[34px]">
+              Marketplace
+            </h1>
             <p className="mt-1 text-[15px] text-foreground/80">
               Temukan peluang take over investasi dari platform mitra terpercaya di EXIT.
             </p>
@@ -194,11 +213,18 @@ function Marketplace() {
               >
                 <t.icon className="size-5 text-gold" />
                 {t.label}
-                <span className="num rounded-full bg-card px-2 py-0.5 text-xs text-gold-dark">{counts[t.value]}</span>
+                <span className="num rounded-full bg-card px-2 py-0.5 text-xs text-gold-dark">
+                  {counts[t.value]}
+                </span>
               </button>
             ))}
           </div>
-          <Button variant="default" size="lg" onClick={() => setAiOpen(true)} className="shrink-0 rounded-xl">
+          <Button
+            variant="default"
+            size="lg"
+            onClick={() => setAiOpen(true)}
+            className="shrink-0 rounded-xl"
+          >
             <Sparkles className="text-gold-light" /> Rekomendasi AI
           </Button>
         </div>
@@ -207,7 +233,11 @@ function Marketplace() {
           <aside className="exit-card h-fit space-y-5 p-5 lg:sticky lg:top-24">
             <div className="flex items-center justify-between">
               <h2 className="text-[17px] font-bold text-navy">Filter Penawaran</h2>
-              <button type="button" onClick={reset} className="text-sm font-bold text-gold-dark hover:text-gold">
+              <button
+                type="button"
+                onClick={reset}
+                className="text-sm font-bold text-gold-dark hover:text-gold"
+              >
                 Reset
               </button>
             </div>
@@ -226,8 +256,12 @@ function Marketplace() {
                 />
               </label>
               <p className="flex gap-1 text-xs leading-relaxed text-muted-foreground">
-                Menampilkan penawaran yang paling relevan dengan profil risiko Anda ({s.user.riskProfile}).
-                <Info className="mt-0.5 size-3.5 shrink-0" aria-label="Skor kecocokan bersifat indikatif" />
+                Menampilkan penawaran yang paling relevan dengan profil risiko Anda (
+                {s.user.riskProfile}).
+                <Info
+                  className="mt-0.5 size-3.5 shrink-0"
+                  aria-label="Skor kecocokan bersifat indikatif"
+                />
               </p>
             </div>
 
@@ -245,14 +279,19 @@ function Marketplace() {
 
             <FilterGroup label="Jenis Instrumen">
               {(["P2P", "SCF"] as Instrument[]).map((i) => (
-                <label key={i} className="flex cursor-pointer items-center gap-2.5 text-sm text-foreground/85">
+                <label
+                  key={i}
+                  className="flex cursor-pointer items-center gap-2.5 text-sm text-foreground/85"
+                >
                   <input
                     type="checkbox"
                     checked={f.instruments.includes(i)}
                     onChange={(e) =>
                       update(
                         "instruments",
-                        e.target.checked ? [...f.instruments, i] : f.instruments.filter((x) => x !== i),
+                        e.target.checked
+                          ? [...f.instruments, i]
+                          : f.instruments.filter((x) => x !== i),
                       )
                     }
                     className="size-[18px] cursor-pointer accent-gold"
@@ -384,7 +423,11 @@ function Marketplace() {
                         view === v ? "bg-gold text-ivory" : "bg-card text-navy hover:bg-muted",
                       )}
                     >
-                      {v === "grid" ? <LayoutGrid className="size-5" /> : <List className="size-5" />}
+                      {v === "grid" ? (
+                        <LayoutGrid className="size-5" />
+                      ) : (
+                        <List className="size-5" />
+                      )}
                     </button>
                   ))}
                 </div>
@@ -405,7 +448,12 @@ function Marketplace() {
                 />
               </div>
             ) : (
-              <div className={cn("grid gap-4", view === "grid" ? "sm:grid-cols-2 2xl:grid-cols-3" : "grid-cols-1")}>
+              <div
+                className={cn(
+                  "grid gap-4",
+                  view === "grid" ? "sm:grid-cols-2 2xl:grid-cols-3" : "grid-cols-1",
+                )}
+              >
                 {results.map(({ l, match }) => (
                   <OfferCard
                     key={l.id}
@@ -419,8 +467,9 @@ function Marketplace() {
               </div>
             )}
             <p className="text-xs text-muted-foreground">
-              Persentase kecocokan adalah skor indikatif berdasarkan profil risiko, tenor, status pembayaran, dan
-              karakteristik investasi — bukan jaminan kesesuaian atau kinerja investasi.
+              Persentase kecocokan adalah skor indikatif berdasarkan profil risiko, tenor, status
+              pembayaran, dan karakteristik investasi — bukan jaminan kesesuaian atau kinerja
+              investasi.
             </p>
           </section>
         </div>

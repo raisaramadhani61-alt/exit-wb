@@ -25,13 +25,16 @@ describe("Overview read-only data", () => {
     expect(filtered.activities).toHaveLength(0);
   });
   it("returns exactly the selected 3, 6, or 12 monthly points", () => {
-    for (const period of [3, 6, 12] as const) expect(overviewData(createSeedState(), period, "", now).chart).toHaveLength(period);
+    for (const period of [3, 6, 12] as const)
+      expect(overviewData(createSeedState(), period, "", now).chart).toHaveLength(period);
   });
   it("calculates totals and status percentages without changing shared data", () => {
     const state = createSeedState();
     const before = JSON.stringify(state);
     const data = overviewData(state, 6, "", now);
-    const expected = state.positions.filter((p) => p.status !== "Dialihkan").reduce((total, p) => total + p.invested, 0);
+    const expected = state.positions
+      .filter((p) => p.status !== "Dialihkan")
+      .reduce((total, p) => total + p.invested, 0);
     expect(data.summary.totalInvested).toBe(expected);
     expect(data.slices.reduce((sum, slice) => sum + slice.percent, 0)).toBeCloseTo(100);
     expect(JSON.stringify(state)).toBe(before);

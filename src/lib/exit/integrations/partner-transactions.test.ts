@@ -20,11 +20,10 @@ vi.mock("../store", () => ({
       },
     ],
   }),
-  startPartnerTransactionProgress: vi.fn(),
 }));
 
 async function connectPartner(partnerId: string): Promise<void> {
-  registerSimulatedPartnerSide(partnerId);
+  registerSimulatedPartnerSide(partnerId, "investor@example.test");
   await mockPartnerAdapter.verifyPartnerAccount(partnerId, "investor@example.test");
   await vi.advanceTimersByTimeAsync(3_000);
   await mockPartnerAdapter.verifyPartnerAccount(partnerId, "investor@example.test");
@@ -93,8 +92,9 @@ describe("partner-controlled transaction simulation", () => {
     expect(partnerAllowsAdvance("request-1", 5, 6)).toBe(false);
 
     await vi.advanceTimersByTimeAsync(8_000);
-    expect(storedTransaction()?.transferState).toBe("completed");
-    expect(partnerAllowsAdvance("request-1", 5, 6)).toBe(true);
+    expect(storedTransaction()?.paymentState).toBe("paid");
+    expect(storedTransaction()?.transferState).toBe("pending_partner_approval");
+    expect(partnerAllowsAdvance("request-1", 5, 6)).toBe(false);
   });
 
   it("does not overwrite a newer rejection when the scheduled approval timer runs", async () => {

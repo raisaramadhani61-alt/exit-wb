@@ -3,7 +3,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import { PartnerMark } from "@/components/exit/ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { registerSimulatedPartnerSide } from "@/lib/exit/integrations/mock-adapter";
+import {
+  mockPartnerAdapter,
+  registerSimulatedPartnerSide,
+} from "@/lib/exit/integrations/mock-adapter";
+import { useExit } from "@/lib/exit/store";
 import { partners } from "@/lib/exit/seed";
 
 function validateReturnPath(value: unknown): string {
@@ -25,6 +29,7 @@ function validateReturnPath(value: unknown): string {
 export const Route = createFileRoute("/mitra-simulasi/$partnerId")({
   validateSearch: (search: Record<string, unknown>) => ({
     returnPath: validateReturnPath(search["return"]),
+    investorId: typeof search["investorId"] === "string" ? search["investorId"] : "",
   }),
   head: () => ({
     meta: [{ title: "Registrasi Mitra Simulasi — EXIT" }, { name: "robots", content: "noindex" }],
@@ -34,13 +39,21 @@ export const Route = createFileRoute("/mitra-simulasi/$partnerId")({
 
 function SimulatedPartnerRegistration() {
   const { partnerId } = Route.useParams();
-  const { returnPath } = Route.useSearch();
+  const { investorId: requestedInvestorId, returnPath } = Route.useSearch();
+  const { user } = useExit();
+  const authenticatedInvestorId = user.email.trim().toLowerCase();
+  const identityMatches =
+    !!authenticatedInvestorId &&
+    !!requestedInvestorId.trim() &&
+    requestedInvestorId.trim().toLowerCase() === authenticatedInvestorId;
   const partner = partners.find((item) => item.id === partnerId);
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
-  const [phase, setPhase] = useState<"registration" | "verification" | "complete">("registration");
+  const [phase, setPhase] = useState<"registration" | "verification" | "login" | "complete">(
+    "registration",
+  );
   const [secondsRemaining, setSecondsRemaining] = useState(3);
+  const [loginLoading, setLoginLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -52,7 +65,7 @@ function SimulatedPartnerRegistration() {
       setSecondsRemaining(remaining);
       if (remaining === 0) {
         window.clearInterval(timer);
-        setPhase("complete");
+        setPhase("login");
       }
     }, 100);
 
@@ -61,11 +74,24 @@ function SimulatedPartnerRegistration() {
 
   if (!partner) throw notFound();
 
+  const partnerWebsiteUrl =
+    partner.website && partner.website !== "Tidak tersedia"
+      ? partner.website.startsWith("http")
+        ? partner.website
+        : `https://${partner.website}`
+      : null;
+
   const submitRegistration = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
+    if (!identityMatches) {
+      setError(
+        "Identitas Buyer tidak cocok dengan akun EXIT yang sedang login. Kembali ke EXIT dan mulai ulang proses registrasi.",
+      );
+      return;
+    }
     try {
-      const result = registerSimulatedPartnerSide(partner.id);
+      const result = registerSimulatedPartnerSide(partner.id, authenticatedInvestorId);
       if (!result.supported) {
         setError(result.reason);
         return;
@@ -78,6 +104,34 @@ function SimulatedPartnerRegistration() {
           ? registrationError.message
           : "Registrasi simulasi gagal.",
       );
+    }
+  };
+
+  const submitLogin = async () => {
+    setError(null);
+    if (!identityMatches) {
+      setError("Identitas Buyer tidak cocok dengan akun EXIT.");
+      return;
+    }
+    setLoginLoading(true);
+    try {
+      const result = await mockPartnerAdapter.verifyPartnerAccount(
+        partner.id,
+        authenticatedInvestorId,
+      );
+      if (!result.supported) {
+        setError(result.reason);
+        return;
+      }
+      if (result.data.connectionStatus !== "connected") {
+        setError("Akun mitra belum terverifikasi. Silakan tunggu dan coba periksa kembali.");
+        return;
+      }
+      setPhase("complete");
+    } catch (loginError) {
+      setError(loginError instanceof Error ? loginError.message : "Login simulasi gagal.");
+    } finally {
+      setLoginLoading(false);
     }
   };
 
@@ -133,18 +187,28 @@ function SimulatedPartnerRegistration() {
                     htmlFor="partner-investor-email"
                     className="text-sm font-semibold text-navy"
                   >
-                    Email
+                    Email akun EXIT
                   </label>
                   <Input
                     id="partner-investor-email"
                     type="email"
                     autoComplete="email"
-                    required
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
+                    value={user.email}
+                    readOnly
+                    disabled
                     className="mt-1.5"
                   />
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Identitas ini digunakan untuk mengikat registrasi simulasi ke Buyer yang sedang
+                    login.
+                  </p>
                 </div>
+                {!identityMatches && (
+                  <p className="text-sm text-destructive" role="alert">
+                    Identitas Buyer tidak cocok atau tidak tersedia. Silakan kembali ke EXIT dan
+                    mulai ulang proses.
+                  </p>
+                )}
                 <label className="flex items-start gap-2 text-sm leading-relaxed text-foreground/80">
                   <input
                     type="checkbox"
@@ -160,44 +224,93 @@ function SimulatedPartnerRegistration() {
                     {error}
                   </p>
                 )}
-                <Button type="submit" variant="gold" className="w-full">
+                <Button type="submit" variant="gold" className="w-full" disabled={!identityMatches}>
                   Selesaikan registrasi (simulasi)
                 </Button>
               </form>
+            </div>
+          ) : phase === "verification" ? (
+            <div className="space-y-5 pt-6 text-center">
+              <div className="mx-auto grid size-14 place-items-center rounded-full bg-beige text-gold-dark">
+                <span className="text-xl font-extrabold" aria-live="polite">
+                  {secondsRemaining}
+                </span>
+              </div>
+              <h2 className="text-lg font-bold text-navy">Verifikasi sedang diproses</h2>
+              <p className="text-sm text-muted-foreground">
+                Menunggu proses verifikasi simulasi dari mitra.
+              </p>
+            </div>
+          ) : phase === "login" ? (
+            <div className="space-y-5 pt-6">
+              <div className="text-center">
+                <h2 className="text-lg font-bold text-navy">Login akun {partner.name}</h2>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Registrasi selesai. Lanjutkan login simulasi untuk memeriksa status akun.
+                </p>
+              </div>
+              <div className="rounded-xl border bg-background p-4">
+                <p className="text-xs font-semibold text-muted-foreground">EMAIL BUYER</p>
+                <p className="mt-1 break-all text-sm font-semibold text-navy">{user.email}</p>
+              </div>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Demo ini tidak meminta atau menyimpan password mitra. Login hanya memeriksa status
+                registrasi simulasi, bukan autentikasi pada sistem mitra sebenarnya.
+              </p>
+              {error && (
+                <p className="text-sm text-destructive" role="alert">
+                  {error}
+                </p>
+              )}
+              <Button
+                type="button"
+                variant="gold"
+                className="w-full"
+                disabled={loginLoading || !identityMatches}
+                onClick={submitLogin}
+              >
+                {loginLoading ? "Memeriksa akun..." : "Login ke akun mitra (simulasi)"}
+              </Button>
             </div>
           ) : (
             <div className="space-y-5 pt-6 text-center">
               <div className="mx-auto grid size-14 place-items-center rounded-full bg-beige text-gold-dark">
                 <span className="text-xl font-extrabold" aria-hidden="true">
-                  {phase === "verification" ? secondsRemaining : "✓"}
+                  ✓
                 </span>
               </div>
               <div>
-                <h2 className="text-lg font-bold text-navy">
-                  {phase === "verification"
-                    ? "Verifikasi sedang diproses di mitra"
-                    : "Registrasi simulasi selesai"}
-                </h2>
-                {phase === "verification" ? (
-                  <p className="mt-2 text-sm text-muted-foreground" aria-live="polite">
-                    Perkiraan selesai dalam {secondsRemaining} detik.
-                  </p>
-                ) : (
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    Kembali ke EXIT dan periksa status untuk menyinkronkan akun mitra ini.
-                  </p>
-                )}
+                <h2 className="text-lg font-bold text-navy">Akun mitra terhubung (simulasi)</h2>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  Pemeriksaan data simulasi menunjukkan status akun terhubung. Ini bukan konfirmasi
+                  autentikasi dari sistem mitra sebenarnya.
+                </p>
               </div>
-              {phase === "complete" && (
-                <Button
-                  type="button"
-                  variant="gold"
-                  className="w-full"
-                  onClick={() => window.location.assign(returnPath)}
-                >
-                  Kembali ke EXIT
-                </Button>
-              )}
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                disabled={!partnerWebsiteUrl}
+                onClick={() => {
+                  if (!partnerWebsiteUrl) return;
+                  window.open(partnerWebsiteUrl, "_blank", "noopener,noreferrer");
+                }}
+              >
+                Buka Website Mitra
+              </Button>
+              <p className="text-xs text-muted-foreground">
+                {partnerWebsiteUrl
+                  ? "Anda akan diarahkan langsung ke website mitra."
+                  : "Website mitra belum tersedia di data Our Partners."}
+              </p>
+              <Button
+                type="button"
+                variant="gold"
+                className="w-full"
+                onClick={() => window.location.assign(returnPath)}
+              >
+                Kembali ke EXIT
+              </Button>
             </div>
           )}
         </section>

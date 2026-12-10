@@ -5,7 +5,8 @@ export type RiskLevel = "Rendah" | "Sedang" | "Tinggi";
 export type RiskProfile = "Konservatif" | "Moderat" | "Agresif";
 export type PaymentStatus = "Lancar" | "Dalam Perhatian";
 export type Grade = "A" | "A-" | "B+" | "B";
-export type Sector = "Properti" | "Infrastruktur" | "Agribisnis" | "UMKM" | "Logistik" | "Kesehatan";
+export type Sector =
+  "Properti" | "Infrastruktur" | "Agribisnis" | "UMKM" | "Logistik" | "Kesehatan";
 
 export interface Partner {
   id: string;
@@ -106,18 +107,12 @@ export interface Position {
 }
 
 export type OfferStatus =
-  | "Draft"
-  | "Dalam Verifikasi"
-  | "Dipublikasikan"
-  | "Dalam Negosiasi"
-  | "Selesai"
-  | "Ditolak";
+  "Draft" | "Dalam Verifikasi" | "Dipublikasikan" | "Dalam Negosiasi" | "Selesai" | "Ditolak";
 
 export interface SellerTransaction {
   step: number; // index into SELLER_TX_STEPS
   agreedPrice: number;
   buyerName: string;
-  escrowRef: string;
 }
 
 export interface Offer {
@@ -130,7 +125,7 @@ export interface Offer {
   outstanding: number;
   askingPrice: number;
   tenorRemaining: number;
-    image?: ImageKey;
+  image?: ImageKey;
   sector?: Sector;
   location?: string;
   returnRate?: number;
@@ -147,22 +142,16 @@ export interface Offer {
 }
 
 export type RequestStatus =
-  | "Menunggu"
-  | "Diterima"
-  | "Ditolak"
-  | "Negosiasi"
-  | "Menunggu Pembayaran"
-  | "Selesai";
+  "Menunggu" | "Diterima" | "Ditolak" | "Negosiasi" | "Menunggu Pembayaran" | "Selesai";
 
 export interface BuyerTransaction {
   step: number; // index into BUYER_TX_STEPS
-  escrowRef: string;
   paidAt?: string | undefined;
-  virtualAccount: string;
 }
 
 export interface TakeoverRequest {
   id: string;
+  buyerId?: string;
   listingId: string | null;
   title: string;
   image: ImageKey;
@@ -213,7 +202,8 @@ export interface Negotiation {
   messages: NegoMessage[];
 }
 
-export type ActivityCategory = "Transaksi" | "Penawaran" | "Negosiasi" | "Verifikasi" | "Pembayaran";
+export type ActivityCategory =
+  "Transaksi" | "Penawaran" | "Negosiasi" | "Verifikasi" | "Pembayaran";
 export type ActivityStatus = "Selesai" | "Diproses" | "Menunggu" | "Dibatalkan";
 
 export interface Activity {
@@ -290,7 +280,11 @@ export interface Scheduled {
 
 export interface ExitState {
   version: number;
-  session: { loggedIn: boolean; remember: boolean };
+  session: {
+    loggedIn: boolean;
+    remember: boolean;
+    userId?: string | null;
+  };
   user: UserProfile;
   partners: Partner[];
   listings: Listing[];

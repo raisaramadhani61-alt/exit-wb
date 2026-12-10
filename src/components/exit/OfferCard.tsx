@@ -28,7 +28,12 @@ export function OfferCard({
         list && "flex flex-col sm:flex-row",
       )}
     >
-      <div className={cn("relative overflow-hidden", list ? "h-40 sm:h-auto sm:w-64 sm:shrink-0" : "h-[150px]")}>
+      <div
+        className={cn(
+          "relative overflow-hidden",
+          list ? "h-40 sm:h-auto sm:w-64 sm:shrink-0" : "h-[150px]",
+        )}
+      >
         <img
           src={projectImage(listing.image)}
           alt={listing.title}
@@ -54,7 +59,9 @@ export function OfferCard({
         )}
       </div>
       <div className="flex flex-1 flex-col p-4">
-        <h3 className="line-clamp-2 min-h-[44px] text-[15px] font-bold leading-snug text-navy">{listing.title}</h3>
+        <h3 className="line-clamp-2 min-h-[44px] text-[15px] font-bold leading-snug text-navy">
+          {listing.title}
+        </h3>
         <div className="mt-2 flex items-center justify-between gap-2 text-sm text-foreground/80">
           <span className="flex min-w-0 items-center gap-2">
             <InstrumentBadge instrument={listing.instrument} />
@@ -67,11 +74,15 @@ export function OfferCard({
         </div>
         <div className="mt-3 grid grid-cols-3 gap-2">
           <div>
-            <p className="num text-sm font-extrabold text-navy">{formatRupiah(listing.transferPrice, { spaced: true })}</p>
+            <p className="num text-sm font-extrabold text-navy">
+              {formatRupiah(listing.transferPrice, { spaced: true })}
+            </p>
             <p className="text-xs text-muted-foreground">Harga Take-Over</p>
           </div>
           <div>
-            <p className="num text-sm font-extrabold text-navy">{formatPercent(listing.returnRate)} p.a.</p>
+            <p className="num text-sm font-extrabold text-navy">
+              {formatPercent(listing.returnRate)} p.a.
+            </p>
             <p className="text-xs text-muted-foreground">Imbal Hasil</p>
           </div>
           <div>
@@ -80,14 +91,21 @@ export function OfferCard({
           </div>
         </div>
         <p className="num mt-2 text-xs text-muted-foreground">
-          Sisa pokok <span className="font-semibold text-foreground/80">{formatRupiah(listing.remainingPrincipal)}</span>
+          Sisa pokok{" "}
+          <span className="font-semibold text-foreground/80">
+            {formatRupiah(listing.remainingPrincipal)}
+          </span>
           {" · "}
           {listing.paymentStatus}
         </p>
         <div className="mt-auto flex items-center justify-between gap-2 pt-3">
           <div className="flex flex-wrap gap-1.5">
-            <span className="rounded-md bg-muted px-2 py-1 text-xs font-semibold text-navy">Grade {listing.grade}</span>
-            <span className="rounded-md bg-muted px-2 py-1 text-xs font-semibold text-navy">{listing.sector}</span>
+            <span className="rounded-md bg-muted px-2 py-1 text-xs font-semibold text-navy">
+              Grade {listing.grade}
+            </span>
+            <span className="rounded-md bg-muted px-2 py-1 text-xs font-semibold text-navy">
+              {listing.sector}
+            </span>
           </div>
           <Link
             to="/marketplace/$listingId"

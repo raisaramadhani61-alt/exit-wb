@@ -10,7 +10,11 @@ export const Route = createFileRoute("/_investor")({
 });
 
 function InvestorLayout() {
-  return <SidebarProvider><InvestorContent /></SidebarProvider>;
+  return (
+    <SidebarProvider>
+      <InvestorContent />
+    </SidebarProvider>
+  );
 }
 
 function InvestorContent() {
@@ -26,18 +30,24 @@ function InvestorContent() {
     }
 
     let active = true;
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       if (active) setAuthenticated(Boolean(session?.user.email_confirmed_at));
     });
-    void supabase.auth.getSession().then(({ data, error }) => {
-      if (error) throw error;
-      if (active) setAuthenticated(Boolean(data.session?.user.email_confirmed_at));
-    }).catch((error: unknown) => {
-      console.error("Gagal memeriksa sesi Supabase:", error);
-      if (active) setAuthenticated(false);
-    }).finally(() => {
-      if (active) setAuthReady(true);
-    });
+    void supabase.auth
+      .getSession()
+      .then(({ data, error }) => {
+        if (error) throw error;
+        if (active) setAuthenticated(Boolean(data.session?.user.email_confirmed_at));
+      })
+      .catch((error: unknown) => {
+        console.error("Gagal memeriksa sesi Supabase:", error);
+        if (active) setAuthenticated(false);
+      })
+      .finally(() => {
+        if (active) setAuthReady(true);
+      });
 
     return () => {
       active = false;

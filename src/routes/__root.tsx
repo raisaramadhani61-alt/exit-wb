@@ -67,13 +67,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "EXIT — Early Investment Take-Over" },
       {
         name: "description",
-        content: "EXIT menghubungkan investor untuk take-over posisi investasi P2P Lending dan SCF.",
+        content:
+          "EXIT menghubungkan investor untuk take-over posisi investasi P2P Lending dan SCF.",
       },
       { name: "author", content: "EXIT" },
       { property: "og:title", content: "EXIT — Early Investment Take-Over" },
       {
         property: "og:description",
-        content: "EXIT menghubungkan investor untuk take-over posisi investasi P2P Lending dan SCF.",
+        content:
+          "EXIT menghubungkan investor untuk take-over posisi investasi P2P Lending dan SCF.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

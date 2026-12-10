@@ -21,7 +21,7 @@ describe("partner simulation integration", () => {
       dataSource: "simulation",
     });
 
-    const partnerSide = registerSimulatedPartnerSide("finplus");
+    const partnerSide = registerSimulatedPartnerSide("finplus", "investor-1");
     expect(partnerSide).toMatchObject({
       supported: true,
       data: { registeredAt: expect.any(String), verifiedAt: null },
@@ -87,14 +87,14 @@ describe("partner simulation integration", () => {
 
     const results = await Promise.all([
       productionAdapter.getPartnerCapabilities("finplus"),
-      productionAdapter.getRegistrationUrl("finplus"),
+      productionAdapter.getRegistrationUrl("finplus", "investor-1"),
       productionAdapter.verifyPartnerAccount("finplus", "investor-1"),
       productionAdapter.getInvestmentPositions("finplus", "investor-1"),
       productionAdapter.checkBuyerEligibility("finplus", "investor-2"),
       productionAdapter.checkTransferEligibility("finplus", "sim-position-finplus"),
       productionAdapter.requestTransferApproval("finplus", "sim-position-finplus", "investor-2"),
       productionAdapter.getTransferStatus("finplus", "sim-transfer"),
-      registerSimulatedPartnerSide("finplus"),
+      registerSimulatedPartnerSide("finplus", "investor-1"),
       disconnectSimulatedPartnerAccount("finplus", "investor-1"),
     ]);
 

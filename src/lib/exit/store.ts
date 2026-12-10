@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { makeRef } from "./format";
 import { BUYER_TX_STEPS, SELLER_TX_STEPS, STATE_VERSION, createSeedState } from "./seed";
-import { partnerAllowsAdvance } from "./integrations/partner-transactions";
 import type {
   Activity,
   ExitState,
@@ -130,14 +129,23 @@ export const DELAYS = {
 
 /* ------------------------------------------------------------------ session */
 
-export function login(identifier: string, remember: boolean) {
+export function login(
+  identifier: string,
+  remember: boolean,
+  userId: string,
+  fullName: string
+) {
   set((s) => {
     const isEmail = identifier.includes("@");
-    const user = isEmail && identifier !== s.user.email ? { ...s.user, email: identifier } : s.user;
+   const user = {
+  ...s.user,
+  ...(isEmail && identifier !== s.user.email ? { email: identifier } : {}),
+  ...(fullName.trim() ? { name: fullName.trim() } : {}),
+};
     return {
       ...s,
       user,
-      session: { loggedIn: true, remember },
+      session: { loggedIn: true, remember, userId },
       activities: [
         activity({
           category: "Verifikasi",
@@ -157,6 +165,7 @@ export function logout() {
 }
 
 export interface RegistrationInput {
+  userId: string;
   name: string;
   email: string;
   phone: string;
@@ -169,7 +178,7 @@ export interface RegistrationInput {
 export function completeRegistration(r: RegistrationInput) {
   set((s) => ({
     ...createSeedState(),
-    session: { loggedIn: true, remember: true },
+    session: { loggedIn: true, remember: true, userId: r.userId },
     user: {
       ...s.user,
       name: r.name,
@@ -254,10 +263,16 @@ export function markAllNotificationsRead() {
 /** Buyer submits a take-over request for a marketplace listing. */
 export function submitTakeoverRequest(listingId: string, offeredPrice: number, note?: string): string | null {
   const l = state.listings.find((x) => x.id === listingId);
+  const buyerId = state.session.userId;
+
+if (!buyerId) return null;
   if (!l || l.mine || l.status !== "Tersedia") return null;
   const existing = state.requests.find(
-    (r) => r.listingId === listingId && !["Ditolak", "Selesai"].includes(r.status),
-  );
+  (r) =>
+    r.listingId === listingId &&
+    r.buyerId === buyerId &&
+    !["Ditolak", "Selesai"].includes(r.status),
+);
   if (existing) return existing.id;
 
   const requestId = uid("rq");
@@ -267,6 +282,7 @@ export function submitTakeoverRequest(listingId: string, offeredPrice: number, n
   set((s) => {
     const req: TakeoverRequest = {
       id: requestId,
+       buyerId,
       listingId,
       title: l.title,
       image: l.image,
@@ -419,8 +435,8 @@ function agree(s: ExitState, n: Negotiation, price: number, byMe: boolean): Exit
           "system",
           "system",
           n.role === "buyer"
-            ? "Harga disepakati. Silakan lakukan pembayaran ke rekening escrow EXIT."
-            : "Harga disepakati. Menunggu pembeli melakukan pembayaran ke escrow EXIT.",
+            ? "Harga disepakati. Pembayaran dan pengalihan posisi dilanjutkan melalui platform mitra asal."
+            : "Harga disepakati. Menunggu proses pembayaran melalui platform mitra asal.",
         ),
       ],
     }),
@@ -443,17 +459,16 @@ function agree(s: ExitState, n: Negotiation, price: number, byMe: boolean): Exit
       requests: patch(next.requests, n.requestId, { status: "Menunggu Pembayaran", agreedPrice: price }),
       listings: req?.listingId ? patch(next.listings, req.listingId, { status: "Dipesan" }) : next.listings,
     };
-    next = notify(next, "Harga disepakati", `Lanjutkan pembayaran escrow untuk ${n.title}.`, "/requests");
+    next = notify(next, "Harga disepakati", `Lanjutkan proses pembayaran melalui mitra asal untuk ${n.title}.`, "/requests");
   }
   if (n.role === "seller" && n.offerId) {
     next = {
       ...next,
       offers: patch(next.offers, n.offerId, {
-        transaction: { step: 0, agreedPrice: price, buyerName: n.buyerName, escrowRef: makeRef("ESC") },
+        transaction: { step: 0, agreedPrice: price, buyerName: n.buyerName },
       }),
     };
-    next = schedule(next, "sellerTx.advance", n.offerId, DELAYS.txStep * 2);
-    next = notify(next, "Harga disepakati", `${n.buyerName} akan membayar ${rp(price)} ke escrow.`, "/offers");
+    next = notify(next, "Harga disepakati", `${n.buyerName} akan melanjutkan pembayaran melalui mitra asal.`, "/offers");
   }
   return next;
 }
@@ -501,60 +516,6 @@ export function rejectNegotiation(negotiationId: string) {
       };
     }
     return next;
-  });
-}
-
-/* ------------------------------------------------------------------ escrow (buyer) */
-
-export function payEscrow(requestId: string) {
-  set((s) => {
-    const r = s.requests.find((x) => x.id === requestId);
-    if (!r || r.status !== "Menunggu Pembayaran") return s;
-    let next: ExitState = {
-      ...s,
-      requests: patch(s.requests, requestId, {
-        transaction: {
-          step: 1,
-          escrowRef: makeRef("ESC"),
-          paidAt: now(),
-          virtualAccount: `8808 ${Math.floor(1000 + Math.random() * 8999)} ${Math.floor(1000 + Math.random() * 8999)}`,
-        },
-      }),
-      activities: [
-        activity({
-          category: "Pembayaran",
-          title: "Pembayaran ke Escrow (Simulasi)",
-          project: r.title,
-          ref: makeRef("ESC"),
-          status: "Selesai",
-          amount: r.agreedPrice ?? r.offeredPrice,
-          direction: "out",
-        }),
-        ...s.activities,
-      ],
-    };
-    next = schedule(next, "buyerTx.advance", requestId, DELAYS.txStep);
-    return next;
-  });
-}
-
-export function startPartnerTransactionProgress(requestId: string) {
-  set((s) => {
-    const request = s.requests.find((item) => item.id === requestId);
-    if (!request || request.status !== "Menunggu Pembayaran") return s;
-    if (s.scheduled.some((item) => item.type === "buyerTx.advance" && item.targetId === requestId)) {
-      return s;
-    }
-
-    const next = request.transaction
-      ? s
-      : {
-          ...s,
-          requests: patch(s.requests, requestId, {
-            transaction: { step: 0, escrowRef: "", virtualAccount: "" },
-          }),
-        };
-    return schedule(next, "buyerTx.advance", requestId, DELAYS.txStep);
   });
 }
 
@@ -979,127 +940,14 @@ case "offer.verify": {
           ...s.activities,
         ],
       };
-      next = notify(next, "Permintaan diterima", `${r.sellerName} menerima permintaan Anda. Lanjutkan pembayaran escrow.`, "/requests");
+      next = notify(next, "Permintaan diterima", `${r.sellerName} menerima permintaan Anda. Lanjutkan proses melalui mitra asal.`, "/requests");
       return next;
     }
-    case "buyerTx.advance": {
-      const r = s.requests.find((x) => x.id === item.targetId);
-      if (!r?.transaction || r.status !== "Menunggu Pembayaran") return s;
-      const last = BUYER_TX_STEPS.length - 1;
-      if (
-        !Number.isInteger(r.transaction.step) ||
-        r.transaction.step < 0 ||
-        r.transaction.step >= last
-      ) {
-        return s;
-      }
-      const step = r.transaction.step + 1;
-      if (!partnerAllowsAdvance(r.id, step, BUYER_TX_STEPS.length)) {
-        return schedule(s, "buyerTx.advance", r.id, 2_000);
-      }
-      if (step < last) {
-        const next: ExitState = {
-          ...s,
-          requests: patch(s.requests, r.id, { transaction: { ...r.transaction, step } }),
-        };
-        return schedule(next, "buyerTx.advance", r.id, DELAYS.txStep);
-      }
-      // complete
-      const l = r.listingId ? s.listings.find((x) => x.id === r.listingId) : undefined;
-      const price = r.agreedPrice ?? r.offeredPrice;
-      const position: Position = {
-        id: uid("pf"),
-        title: r.title,
-        image: r.image,
-        instrument: r.instrument,
-        partnerId: r.partnerId,
-        sector: l?.sector ?? "UMKM",
-        location: l?.location ?? "-",
-        invested: price,
-        outstanding: r.remainingPrincipal,
-        returnRate: r.returnRate,
-        earned: 0,
-        tenorTotal: l?.tenorTotal ?? r.tenorRemaining,
-        tenorRemaining: r.tenorRemaining,
-        paymentStatus: l?.paymentStatus ?? "Lancar",
-        status: "Aktif",
-        verified: true,
-        startedAt: now(),
-        nextPaymentDate: l?.nextPaymentDate ?? now(),
-        nextPaymentAmount: Math.round((r.remainingPrincipal * r.returnRate) / 100 / 12),
-        grade: l?.grade ?? "A",
-        acquiredVia: "Take-Over EXIT",
-      };
-      let next: ExitState = {
-        ...s,
-        requests: patch(s.requests, r.id, { status: "Selesai", transaction: { ...r.transaction, step: last } }),
-        listings: r.listingId ? patch(s.listings, r.listingId, { status: "Terjual" }) : s.listings,
-        positions: [position, ...s.positions],
-        activities: [
-          activity({
-            category: "Transaksi",
-            title: "Take-Over Berhasil",
-            project: r.title,
-            ref: makeRef("TRX"),
-            status: "Selesai",
-            amount: price,
-          }),
-          ...s.activities,
-        ],
-      };
-      next = notify(next, "Take-over selesai", `${r.title} kini tercatat di Portfolio Anda.`, "/portfolio");
-      return next;
-    }
-    case "sellerTx.advance": {
-      const o = s.offers.find((x) => x.id === item.targetId);
-      if (!o?.transaction || o.status !== "Dalam Negosiasi") return s;
-      if (!o.listingId) return s;
-      const request = s.requests.find(
-        (candidate) => candidate.listingId === o.listingId && candidate.partnerId === o.partnerId,
-      );
-      if (!request) return s;
-      const last = SELLER_TX_STEPS.length - 1;
-      if (
-        !Number.isInteger(o.transaction.step) ||
-        o.transaction.step < 0 ||
-        o.transaction.step >= last
-      ) {
-        return s;
-      }
-      const step = o.transaction.step + 1;
-      if (!partnerAllowsAdvance(request.id, step, SELLER_TX_STEPS.length)) {
-        return schedule(s, "sellerTx.advance", o.id, 2_000);
-      }
-      if (step < last) {
-        const next: ExitState = {
-          ...s,
-          offers: patch(s.offers, o.id, { transaction: { ...o.transaction, step } }),
-        };
-        return schedule(next, "sellerTx.advance", o.id, DELAYS.txStep);
-      }
-      let next: ExitState = {
-        ...s,
-        offers: patch(s.offers, o.id, { status: "Selesai", transaction: { ...o.transaction, step: last } }),
-        positions: o.positionId
-          ? patch(s.positions, o.positionId, { status: "Dialihkan", outstanding: 0, tenorRemaining: 0 })
-          : s.positions,
-        listings: o.listingId ? patch(s.listings, o.listingId, { status: "Terjual" }) : s.listings,
-        activities: [
-          activity({
-            category: "Transaksi",
-            title: "Take-Over Berhasil — Dana Dicairkan",
-            project: o.title,
-            ref: makeRef("TRX"),
-            status: "Selesai",
-            amount: o.transaction.agreedPrice,
-            direction: "in",
-          }),
-          ...s.activities,
-        ],
-      };
-      next = notify(next, "Dana telah dicairkan", `${rp(o.transaction.agreedPrice)} dari ${o.title} masuk ke rekening Anda.`, "/activity");
-      return next;
-    }
+    case "buyerTx.advance":
+    case "sellerTx.advance":
+      // Legacy transaction schedulers are intentionally disabled.
+      // Only trusted partner confirmation may complete a takeover.
+      return s;
     default:
       return s;
   }

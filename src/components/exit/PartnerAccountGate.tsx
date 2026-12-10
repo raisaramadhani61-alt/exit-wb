@@ -22,6 +22,7 @@ export function PartnerAccountGate({ partnerId }: { partnerId: string }) {
   const account = usePartnerAccount(partnerId);
   const [loading, setLoading] = useState(false);
   const [registrationError, setRegistrationError] = useState<string | null>(null);
+  const [loginMessage, setLoginMessage] = useState<string | null>(null);
 
   const register = async () => {
     setRegistrationError(null);
@@ -46,6 +47,34 @@ export function PartnerAccountGate({ partnerId }: { partnerId: string }) {
       setRegistrationError(
         error instanceof Error ? error.message : "Situs mitra simulasi tidak tersedia.",
       );
+    }
+  };
+
+  const login = async () => {
+    setLoading(true);
+    setLoginMessage(null);
+    setRegistrationError(null);
+
+    try {
+      const status = await account.refresh();
+
+      if (status === "connected") {
+        setLoginMessage(
+          "Login simulasi berhasil. Identitas Buyer sudah terverifikasi pada mitra ini.",
+        );
+      } else if (status === "pending_verification") {
+        setLoginMessage(
+          "Registrasi ditemukan, tetapi verifikasi mitra masih berlangsung. Silakan periksa kembali beberapa saat lagi.",
+        );
+      } else if (status === "registration_required") {
+        setLoginMessage(
+          "Akun belum ditemukan pada mitra ini. Silakan pilih Belum punya akun untuk melakukan registrasi.",
+        );
+      } else {
+        setLoginMessage("Status akun belum dapat diverifikasi. Silakan coba kembali.");
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -90,21 +119,43 @@ export function PartnerAccountGate({ partnerId }: { partnerId: string }) {
           {registrationError}
         </p>
       )}
+      {loginMessage && (
+        <p
+          className={`text-xs leading-relaxed ${
+            account.status === "connected" ? "text-success" : "text-muted-foreground"
+          }`}
+          role="status"
+          aria-live="polite"
+        >
+          {loginMessage}
+        </p>
+      )}
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" variant="goldSoft" size="sm" onClick={() => void register()}>
-          Daftar di {partner?.name ?? "mitra"}
-        </Button>
+      <div className="grid gap-2 sm:grid-cols-2">
         <Button
           type="button"
           variant="outline"
           size="sm"
           disabled={loading}
-          onClick={() => void checkStatus()}
+          onClick={() => void login()}
         >
-          {loading ? "Memeriksa..." : "Periksa status"}
+          {loading ? "Memeriksa akun..." : "Sudah punya akun? Login"}
+        </Button>
+        <Button type="button" variant="goldSoft" size="sm" onClick={() => void register()}>
+          Belum punya akun? Registrasi
         </Button>
       </div>
+
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="w-full"
+        disabled={loading}
+        onClick={() => void checkStatus()}
+      >
+        {loading ? "Memeriksa..." : "Periksa status akun"}
+      </Button>
 
       <p className="text-xs text-muted-foreground">
         {getFreshnessLabel(account.lastSyncedAt, account.syncFailed)}

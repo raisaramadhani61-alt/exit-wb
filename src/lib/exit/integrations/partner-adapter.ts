@@ -12,10 +12,8 @@ export interface PartnerEligibility {
 }
 
 export interface PartnerAdapter {
-  getPartnerCapabilities(
-    partnerId: string,
-  ): Promise<PartnerAdapterResult<PartnerCapabilities>>;
-  getRegistrationUrl(partnerId: string): Promise<PartnerAdapterResult<string>>;
+  getPartnerCapabilities(partnerId: string): Promise<PartnerAdapterResult<PartnerCapabilities>>;
+  getRegistrationUrl(partnerId: string, investorId: string): Promise<PartnerAdapterResult<string>>;
   verifyPartnerAccount(
     partnerId: string,
     investorId: string,

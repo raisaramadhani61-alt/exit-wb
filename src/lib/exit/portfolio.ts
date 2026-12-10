@@ -1,6 +1,19 @@
 import type { Instrument, Position, PositionStatus, Sector } from "./types";
 
-const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+const MONTH_SHORT = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Mei",
+  "Jun",
+  "Jul",
+  "Agu",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Des",
+];
 const DAY = 86_400_000;
 
 function addMonths(d: Date, n: number): Date {
@@ -10,7 +23,12 @@ function addMonths(d: Date, n: number): Date {
 }
 
 /** Positions shown in the portfolio table (includes transferred history). */
-export const POSITION_STATUSES: PositionStatus[] = ["Aktif", "Dalam Proses Take-Over", "Selesai", "Dialihkan"];
+export const POSITION_STATUSES: PositionStatus[] = [
+  "Aktif",
+  "Dalam Proses Take-Over",
+  "Selesai",
+  "Dialihkan",
+];
 
 /** Date the position stopped accruing returns: maturity for closed positions, `now` otherwise. */
 function accrualEnd(p: Position, now: Date): Date {
@@ -44,7 +62,11 @@ export interface PerformancePoint {
  * Monthly cumulative-return series for the last `months` months, ending at `now`.
  * Positions transferred away (Dialihkan) are excluded, consistent with the summary cards.
  */
-export function performanceSeries(positions: Position[], months: number, now: Date): PerformancePoint[] {
+export function performanceSeries(
+  positions: Position[],
+  months: number,
+  now: Date,
+): PerformancePoint[] {
   const held = positions.filter((p) => p.status !== "Dialihkan");
   const points: PerformancePoint[] = [];
   for (let i = months - 1; i >= 0; i--) {
@@ -107,7 +129,12 @@ export function paymentSchedule(p: Position): ScheduleRow[] {
     const offset = n - (paid + 1); // 0 = next payment
     const date = addMonths(anchor, offset);
     if (p.tenorRemaining === 0) {
-      rows.push({ no: n, date: addMonths(anchor, n - p.tenorTotal).toISOString(), amount: Math.round(paidAmount), state: "Dibayar" });
+      rows.push({
+        no: n,
+        date: addMonths(anchor, n - p.tenorTotal).toISOString(),
+        amount: Math.round(paidAmount),
+        state: "Dibayar",
+      });
       continue;
     }
     rows.push({
