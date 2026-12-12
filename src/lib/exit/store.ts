@@ -949,7 +949,6 @@ case "offer.verify": {
     `${o.title} kini tampil di Marketplace.`,
     "/offers",
   );
-  next = schedule(next, "offer.incomingRequest", o.id, DELAYS.incoming);
 
 const publishedOffer = next.offers.find((offer) => offer.id === o.id);
 
@@ -961,54 +960,8 @@ if (publishedOffer) {
 
 return next;
 }
-    case "offer.incomingRequest": {
-      const o = s.offers.find((x) => x.id === item.targetId);
-      if (!o || o.status !== "Dipublikasikan") return s;
-      const buyer = BUYER_NAMES[Math.floor(Math.random() * BUYER_NAMES.length)]!;
-      const price = roundTo(o.askingPrice * 0.95);
-      const negotiationId = uid("ng");
-      const nego: Negotiation = {
-        id: negotiationId,
-        role: "seller",
-        title: o.title,
-        instrument: o.instrument,
-        partnerId: o.partnerId,
-        counterparty: buyer,
-        buyerName: buyer,
-        sellerName: o.sellerName ?? "Investor EXIT",
-        initialPrice: o.askingPrice,
-        latestPrice: price,
-        latestBy: "them",
-        status: "Menunggu Anda",
-        lastActivity: now(),
-        offerId: o.id,
-        remainingPrincipal: o.outstanding,
-        messages: [
-          msg("system", "system", `${buyer} mengajukan permintaan take-over untuk posisi Anda.`),
-          msg("them", "proposal", `Halo, saya tertarik mengambil alih posisi ini di harga ${rp(price)}.`, price),
-        ],
-      };
-      let next: ExitState = {
-        ...s,
-        negotiations: [nego, ...s.negotiations],
-        offers: patch(s.offers, o.id, { status: "Dalam Negosiasi", negotiationId }),
-        positions: o.positionId ? patch(s.positions, o.positionId, { status: "Dalam Proses Take-Over" }) : s.positions,
-        listings: o.listingId ? patch(s.listings, o.listingId, { status: "Dipesan" }) : s.listings,
-        activities: [
-          activity({
-            category: "Negosiasi",
-            title: "Permintaan Take-Over Masuk",
-            project: o.title,
-            ref: makeRef("NEG"),
-            status: "Menunggu",
-            amount: price,
-          }),
-          ...s.activities,
-        ],
-      };
-      next = notify(next, "Permintaan take-over baru", `${buyer} menawar ${rp(price)} untuk ${o.title}.`, "/negotiations");
-      return next;
-    }
+    case "offer.incomingRequest":
+  return s;
     case "nego.respond": {
       const n = s.negotiations.find((x) => x.id === item.targetId);
       if (!n || n.status !== "Menunggu Pihak Lain") return s;
