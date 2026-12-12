@@ -428,9 +428,7 @@ if (!buyerId) return null;
         ],
       };
       next = { ...next, negotiations: [nego, ...next.negotiations] };
-      next = schedule(next, "nego.respond", negotiationId, DELAYS.respond);
     } else {
-      next = schedule(next, "request.sellerReview", requestId, DELAYS.review);
     }
     return next;
   });
@@ -962,74 +960,11 @@ return next;
 }
     case "offer.incomingRequest":
   return s;
-    case "nego.respond": {
-      const n = s.negotiations.find((x) => x.id === item.targetId);
-      if (!n || n.status !== "Menunggu Pihak Lain") return s;
-      const mine = n.latestPrice;
-      // counterparty's previous price
-      const theirLast =
-        [...n.messages].reverse().find((m) => m.from === "them" && m.price)?.price ?? n.initialPrice;
-      const acceptable =
-        n.role === "buyer" ? mine >= theirLast * 0.97 || mine >= n.initialPrice * 0.97 : mine <= theirLast * 1.025;
-      if (acceptable) return agree(s, n, mine, false);
-      const counter = roundTo((mine + theirLast) / 2);
-      if (counter === mine || counter === theirLast) return agree(s, n, mine, false);
-      let next: ExitState = {
-        ...s,
-        negotiations: patch(s.negotiations, n.id, {
-          latestPrice: counter,
-          latestBy: "them",
-          status: "Menunggu Anda",
-          lastActivity: now(),
-          messages: [
-            ...n.messages,
-            msg(
-              "them",
-              "proposal",
-              n.role === "buyer"
-                ? `Terima kasih. Saya bisa menyesuaikan harga menjadi ${rp(counter)}.`
-                : `Bagaimana jika kita sepakat di ${rp(counter)}?`,
-              counter,
-            ),
-          ],
-        }),
-        activities: [
-          activity({
-            category: "Negosiasi",
-            title: n.role === "buyer" ? "Counter-Offer dari Penjual" : "Counter-Offer dari Pembeli",
-            project: n.title,
-            ref: makeRef("NEG"),
-            status: "Menunggu",
-            amount: counter,
-          }),
-          ...s.activities,
-        ],
-      };
-      next = notify(next, "Counter-offer baru", `${n.counterparty} mengajukan ${rp(counter)} untuk ${n.title}.`, "/negotiations");
-      return next;
-    }
-    case "request.sellerReview": {
-      const r = s.requests.find((x) => x.id === item.targetId);
-      if (!r || r.status !== "Menunggu") return s;
-      let next: ExitState = {
-        ...s,
-        requests: patch(s.requests, r.id, { status: "Menunggu Pembayaran", agreedPrice: r.offeredPrice }),
-        listings: r.listingId ? patch(s.listings, r.listingId, { status: "Dipesan" }) : s.listings,
-        activities: [
-          activity({
-            category: "Transaksi",
-            title: "Permintaan Take-Over Diterima Penjual",
-            project: r.title,
-            ref: makeRef("REQ"),
-            status: "Selesai",
-            amount: r.offeredPrice,
-          }),
-          ...s.activities,
-        ],
-      };
-      next = notify(next, "Permintaan diterima", `${r.sellerName} menerima permintaan Anda. Lanjutkan proses melalui mitra asal.`, "/requests");
-      return next;
-    }
+    case "nego.respond":
+case "request.sellerReview":
+  // Automatic simulated responses are disabled.
+  // Negotiation decisions must come from real user actions.
+  return s;
     case "buyerTx.advance":
     case "sellerTx.advance":
       // Legacy transaction schedulers are intentionally disabled.
