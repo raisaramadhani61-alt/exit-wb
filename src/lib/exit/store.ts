@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { makeRef } from "./format";
+import { saveSharedOffer } from "./integrations/shared-offers";
 import { BUYER_TX_STEPS, SELLER_TX_STEPS, STATE_VERSION, createSeedState } from "./seed";
 import type {
   Activity,
@@ -87,6 +88,93 @@ export function useExit(): ExitState {
     () => state,
     () => SERVER_STATE,
   );
+}
+export function mergeSharedOffers(sharedOffers: Offer[]) {
+  set((s) => {
+    const newOffers = sharedOffers.map((offer) => ({
+      ...offer,
+    }));
+
+    const mergedOffers = [
+      ...s.offers.filter(
+        (existing) => !newOffers.some((shared) => shared.id === existing.id)
+      ),
+      ...newOffers,
+    ];
+
+    const sharedListings: Listing[] = newOffers
+      .filter(
+        (offer) =>
+          offer.status === "Dipublikasikan" ||
+          offer.status === "Dalam Negosiasi" ||
+          offer.status === "Selesai"
+      )
+      .map((offer) => {
+        const position = offer.positionId
+          ? s.positions.find((p) => p.id === offer.positionId)
+          : undefined;
+
+        const image = offer.image ?? position?.image ?? "apartment";
+        const sector = offer.sector ?? position?.sector ?? "UMKM";
+        const ownerIsCurrentUser =
+          offer.ownerId === s.session.userId;
+
+        return {
+          id: offer.listingId ?? `shared-${offer.id}`,
+          title: offer.title,
+          image,
+          gallery: [image],
+          instrument: offer.instrument,
+          partnerId: offer.partnerId,
+          sector,
+          location: offer.location ?? position?.location ?? "Indonesia",
+          issuer: `Penerbit ${offer.title}`,
+          issuerDescription:
+            `Penerbit pada sektor ${sector.toLowerCase()}.`,
+          transferPrice: offer.askingPrice,
+          remainingPrincipal: offer.outstanding,
+          originalInvestment: offer.originalInvestment,
+          returnRate: offer.returnRate ?? position?.returnRate ?? 0,
+          tenorTotal: offer.tenorTotal ?? position?.tenorTotal ?? offer.tenorRemaining,
+          tenorRemaining: offer.tenorRemaining,
+          grade: offer.grade ?? position?.grade ?? "B",
+          riskLevel: "Sedang" as const,
+          paymentStatus:
+            offer.paymentStatus ?? position?.paymentStatus ?? "Lancar",
+          sellerName: offer.sellerName ?? "Investor EXIT",
+          sellerSince: "—",
+          listedAt: offer.createdAt,
+          status: offer.status === "Selesai" ? "Terjual" as const : "Tersedia" as const,
+          description:
+            offer.note ??
+            `Posisi ${offer.instrument} yang ditawarkan melalui EXIT.`,
+          useOfFunds: "Sesuai perjanjian pendanaan awal.",
+          collateral: "Sesuai ketentuan mitra platform.",
+          paidInstallments: Math.max(
+            0,
+            (offer.tenorTotal ?? offer.tenorRemaining) - offer.tenorRemaining
+          ),
+          totalInstallments: offer.tenorTotal ?? offer.tenorRemaining,
+          nextPaymentDate: position?.nextPaymentDate ?? offer.createdAt,
+          mine: ownerIsCurrentUser,
+          ...(ownerIsCurrentUser ? { myOfferId: offer.id } : {}),
+        };
+      });
+
+    const mergedListings = [
+      ...s.listings.filter(
+        (listing) =>
+          !sharedListings.some((shared) => shared.id === listing.id)
+      ),
+      ...sharedListings,
+    ];
+
+    return {
+      ...s,
+      offers: mergedOffers,
+      listings: mergedListings,
+    };
+  });
 }
 
 /* ------------------------------------------------------------------ helpers */
@@ -545,12 +633,23 @@ export function isPositionEligible(p: Position, offers: Offer[]): { ok: boolean;
 export function createOffer(input: OfferInput, asDraft: boolean): string | null {
   const p = state.positions.find((x) => x.id === input.positionId);
   if (!p || !isPositionEligible(p, state.offers).ok) return null;
+
   const id = uid("of");
+  let createdOffer: Offer | null = null;
+
   set((s) => {
-    // replace an existing draft for the same position
-    const offers = s.offers.filter((o) => !(o.positionId === p.id && o.status === "Draft"));
-    const offer: Offer = {
+  if (!s.session.userId) return s;
+
+  const ownerId = s.session.userId;
+
+  const offers = s.offers.filter(
+    (o) => !(o.positionId === p.id && o.status === "Draft")
+  );
+
+  const offer: Offer = {
       id,
+      ownerId,
+      sellerName: s.user.name,
       positionId: p.id,
       title: p.title,
       instrument: p.instrument,
@@ -563,13 +662,17 @@ export function createOffer(input: OfferInput, asDraft: boolean): string | null 
       createdAt: now(),
       note: input.note,
     };
+    createdOffer = offer;
+
     let next: ExitState = {
       ...s,
       offers: [offer, ...offers],
       activities: [
         activity({
           category: "Penawaran",
-          title: asDraft ? "Draft Penawaran Disimpan" : "Penawaran Diajukan untuk Verifikasi",
+          title: asDraft
+            ? "Draft Penawaran Disimpan"
+            : "Penawaran Diajukan untuk Verifikasi",
           project: p.title,
           ref: makeRef("OFR"),
           status: asDraft ? "Menunggu" : "Diproses",
@@ -578,9 +681,17 @@ export function createOffer(input: OfferInput, asDraft: boolean): string | null 
         ...s.activities,
       ],
     };
+
     if (!asDraft) next = schedule(next, "offer.verify", id, DELAYS.verify);
     return next;
   });
+
+  if (createdOffer) {
+  void saveSharedOffer(createdOffer).catch((error) => {
+    console.error("Gagal menyimpan Offer ke Supabase:", error);
+  });
+}
+
   return id;
 }
 interface ManualOfferInput {
@@ -606,10 +717,14 @@ export function createManualOffer(
   asDraft: boolean,
 ): string {
   const id = uid("of");
+  let createdOffer: Offer | null = null;
 
   set((s) => {
+    if (!s.session.userId) return s;
     const offer: Offer = {
       id,
+      ownerId: s.session.userId,
+      sellerName: s.user.name,
       positionId: null,
       title: input.title,
       instrument: input.instrument,
@@ -629,6 +744,7 @@ export function createManualOffer(
       createdAt: now(),
       note: input.note,
     };
+    createdOffer = offer;
 
     let next: ExitState = {
       ...s,
@@ -653,7 +769,13 @@ export function createManualOffer(
     }
 
     return next;
+    });
+
+  if (createdOffer && !asDraft) {
+  void saveSharedOffer(createdOffer).catch((error) => {
+    console.error("Gagal menyimpan Offer manual ke Supabase:", error);
   });
+}
 
   return id;
 }
@@ -774,7 +896,7 @@ case "offer.verify": {
     grade,
     riskLevel: "Sedang",
     paymentStatus,
-    sellerName: s.user.name,
+    sellerName: o.sellerName ?? "Investor EXIT",
     sellerSince: s.user.memberSince.slice(0, 4),
     listedAt: now(),
     status: "Tersedia",
@@ -790,8 +912,8 @@ case "offer.verify": {
     paidInstallments: Math.max(0, tenorTotal - tenorRemaining),
     totalInstallments: tenorTotal,
     nextPaymentDate: p?.nextPaymentDate ?? now(),
-    mine: true,
-    myOfferId: o.id,
+    mine: o.ownerId === s.session.userId,
+    ...(o.ownerId === s.session.userId ? { myOfferId: o.id } : {}),
   };
 
   let next: ExitState = {
@@ -828,7 +950,16 @@ case "offer.verify": {
     "/offers",
   );
   next = schedule(next, "offer.incomingRequest", o.id, DELAYS.incoming);
-  return next;
+
+const publishedOffer = next.offers.find((offer) => offer.id === o.id);
+
+if (publishedOffer) {
+  void saveSharedOffer(publishedOffer).catch((error) => {
+    console.error("Gagal memperbarui status Offer di Supabase:", error);
+  });
+}
+
+return next;
 }
     case "offer.incomingRequest": {
       const o = s.offers.find((x) => x.id === item.targetId);
@@ -844,7 +975,7 @@ case "offer.verify": {
         partnerId: o.partnerId,
         counterparty: buyer,
         buyerName: buyer,
-        sellerName: s.user.name,
+        sellerName: o.sellerName ?? "Investor EXIT",
         initialPrice: o.askingPrice,
         latestPrice: price,
         latestBy: "them",
