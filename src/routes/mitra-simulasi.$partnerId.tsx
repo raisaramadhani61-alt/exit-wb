@@ -35,6 +35,7 @@ function validateReturnPath(value: unknown): string {
 export const Route = createFileRoute("/mitra-simulasi/$partnerId")({
   validateSearch: (search: Record<string, unknown>) => ({
     returnPath: validateReturnPath(search["return"]),
+    investorId: typeof search["investorId"] === "string" ? search["investorId"] : "",
   }),
   head: () => ({
     meta: [{ title: "Registrasi Mitra Simulasi — EXIT" }, { name: "robots", content: "noindex" }],
@@ -54,10 +55,13 @@ function SimulatedPartnerRegistration() {
 }
 function SimulatedPartnerRegistrationPage() {
   const { partnerId } = Route.useParams();
-  const { returnPath } = Route.useSearch();
-const { user } = useExit();
-const authenticatedInvestorId = user.email.trim().toLowerCase();
-const identityMatches = !!authenticatedInvestorId;
+  const { investorId: requestedInvestorId, returnPath } = Route.useSearch();
+  const { user } = useExit();
+  const authenticatedInvestorId = user.email.trim().toLowerCase();
+  const identityMatches =
+    !!authenticatedInvestorId &&
+    !!requestedInvestorId.trim() &&
+    requestedInvestorId.trim().toLowerCase() === authenticatedInvestorId;
   const partner = partners.find((item) => item.id === partnerId);
   const [name, setName] = useState("");
   const [consent, setConsent] = useState(false);

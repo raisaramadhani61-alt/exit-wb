@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Building, Info, LayoutGrid, Layers, List, SearchX, Sparkles, Target } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { fetchSharedOffers } from "@/lib/exit/integrations/shared-offers";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AppHeader, HeaderSearch } from "@/components/exit/AppHeader";
 import { AiAdvisor } from "@/components/exit/AiAdvisor";
 import { OfferCard } from "@/components/exit/OfferCard";
@@ -90,28 +90,28 @@ function FilterSelect({
 
 function Marketplace() {
   const s = useExit();
-    useEffect(() => {
-    let active = true;
+  useEffect(() => {
+  let active = true;
 
-    async function loadSharedOffers() {
-      try {
-        const sharedOffers = await fetchSharedOffers();
+  async function loadSharedOffers() {
+    try {
+      const sharedOffers = await fetchSharedOffers();
 
-if (!active) return;
+      if (!active) return;
 
-mergeSharedOffers(sharedOffers);
-console.log("Shared Offers berhasil dimuat:", sharedOffers.length);
-      } catch (error) {
-        console.error("Gagal mengambil Shared Offers:", error);
-      }
+      mergeSharedOffers(sharedOffers);
+      console.log("Shared Offers berhasil dimuat:", sharedOffers.length);
+    } catch (error) {
+      console.error("Gagal mengambil Shared Offers:", error);
     }
+  }
 
-    void loadSharedOffers();
+  void loadSharedOffers();
 
-      return () => {
-      active = false;
-    };
-  }, [s.session.userId]);
+  return () => {
+    active = false;
+  };
+}, [s.session.userId]);
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const [query, setQuery] = useState(search.q ?? "");
@@ -123,7 +123,7 @@ console.log("Shared Offers berhasil dimuat:", sharedOffers.length);
   const aiOpen = search.ai === true;
   const setAiOpen = (v: boolean) =>
     navigate({
-      search: (prev) => ({ ...(prev.q ? { q: prev.q } : {}), ...(v ? { ai: true } : {}) }),
+      search: { ...(search.q ? { q: search.q } : {}), ...(v ? { ai: true } : {}) },
       replace: true,
     });
 

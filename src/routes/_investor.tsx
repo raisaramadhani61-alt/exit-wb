@@ -32,25 +32,19 @@ function InvestorContent() {
     let active = true;
     const {
       data: { subscription },
-     } = supabase.auth.onAuthStateChange((_event, session) => {
-  if (active) {
-    setAuthenticated(Boolean(session?.user.email_confirmed_at));
-
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (active) setAuthenticated(Boolean(session?.user.email_confirmed_at));
     const email = session?.user.email?.trim().toLowerCase();
-    if (email) updateProfile({ email });
-  }
-});
+if (email) updateProfile({ email });
+    });
     void supabase.auth
       .getSession()
       .then(({ data, error }) => {
         if (error) throw error;
-        if (active) {
-  setAuthenticated(Boolean(data.session?.user.email_confirmed_at));
-
-  const email = data.session?.user.email?.trim().toLowerCase();
-  if (email) updateProfile({ email });
-}
-})
+        if (active) setAuthenticated(Boolean(data.session?.user.email_confirmed_at));
+      const email = data.session?.user.email?.trim().toLowerCase();
+if (email) updateProfile({ email });
+      })
       .catch((error: unknown) => {
         console.error("Gagal memeriksa sesi Supabase:", error);
         if (active) setAuthenticated(false);

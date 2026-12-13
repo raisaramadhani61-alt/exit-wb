@@ -118,12 +118,12 @@ export interface SellerTransaction {
 
 export interface Offer {
   id: string;
-  ownerId?: string;
-  sellerName?: string;
   positionId: string | null;
   title: string;
   instrument: Instrument;
   partnerId: string;
+  ownerId?: string;
+  sellerName?: string;
   originalInvestment: number;
   outstanding: number;
   askingPrice: number;
