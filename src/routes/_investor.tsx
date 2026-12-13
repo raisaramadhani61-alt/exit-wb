@@ -2,7 +2,7 @@ import { Outlet, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppSidebar } from "@/components/exit/AppSidebar";
 import { SidebarProvider, useSidebarState } from "@/components/exit/SidebarState";
-import { processScheduled } from "@/lib/exit/store";
+import { processScheduled, updateProfile } from "@/lib/exit/store";
 import { hasSupabaseConfig, supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_investor")({
@@ -32,15 +32,25 @@ function InvestorContent() {
     let active = true;
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (active) setAuthenticated(Boolean(session?.user.email_confirmed_at));
-    });
+     } = supabase.auth.onAuthStateChange((_event, session) => {
+  if (active) {
+    setAuthenticated(Boolean(session?.user.email_confirmed_at));
+
+    const email = session?.user.email?.trim().toLowerCase();
+    if (email) updateProfile({ email });
+  }
+});
     void supabase.auth
       .getSession()
       .then(({ data, error }) => {
         if (error) throw error;
-        if (active) setAuthenticated(Boolean(data.session?.user.email_confirmed_at));
-      })
+        if (active) {
+  setAuthenticated(Boolean(data.session?.user.email_confirmed_at));
+
+  const email = data.session?.user.email?.trim().toLowerCase();
+  if (email) updateProfile({ email });
+}
+})
       .catch((error: unknown) => {
         console.error("Gagal memeriksa sesi Supabase:", error);
         if (active) setAuthenticated(false);

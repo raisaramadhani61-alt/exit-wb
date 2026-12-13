@@ -79,13 +79,25 @@ export function PartnerAccountGate({ partnerId }: { partnerId: string }) {
   };
 
   const checkStatus = async () => {
-    setLoading(true);
-    try {
-      await account.refresh();
-    } finally {
-      setLoading(false);
+  setLoading(true);
+  setLoginMessage("");
+
+  try {
+    const status = await account.refresh();
+
+    if (status === "connected") {
+      setLoginMessage("Berhasil! Akun mitra sudah terhubung. Kamu bisa melanjutkan pembayaran.");
+    } else if (status === "pending_verification") {
+      setLoginMessage("Registrasi ditemukan. Akun sedang menunggu verifikasi mitra.");
+    } else if (status) {
+      setLoginMessage("Pengecekan selesai. Status akun: " + status);
+    } else {
+      setLoginMessage("Pengecekan gagal. Silakan coba kembali.");
     }
-  };
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <section className="space-y-3 rounded-xl border bg-card p-4" aria-label="Status akun mitra">
@@ -131,20 +143,31 @@ export function PartnerAccountGate({ partnerId }: { partnerId: string }) {
         </p>
       )}
 
-      <div className="grid gap-2 sm:grid-cols-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={loading}
-          onClick={() => void login()}
-        >
-          {loading ? "Memeriksa akun..." : "Sudah punya akun? Login"}
-        </Button>
-        <Button type="button" variant="goldSoft" size="sm" onClick={() => void register()}>
-          Belum punya akun? Registrasi
-        </Button>
-      </div>
+      {account.status === "connected" ? (
+  <p className="rounded-lg bg-success-soft p-3 text-sm font-medium text-success">
+    Akun mitra sudah terhubung. Kamu bisa melanjutkan pembayaran tanpa registrasi ulang.
+  </p>
+) : (
+  <div className="grid gap-2 sm:grid-cols-2">
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      disabled={loading}
+      onClick={() => void login()}
+    >
+      {loading ? "Memeriksa akun..." : "Sudah punya akun? Login"}
+    </Button>
+    <Button
+      type="button"
+      variant="goldSoft"
+      size="sm"
+      onClick={() => void register()}
+    >
+      Belum punya akun? Registrasi
+    </Button>
+  </div>
+)}
 
       <Button
         type="button"

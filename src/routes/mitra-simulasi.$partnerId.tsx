@@ -1,4 +1,10 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import {
+  Link,
+  Outlet,
+  createFileRoute,
+  notFound,
+  useRouterState,
+} from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { PartnerMark } from "@/components/exit/ui";
 import { Button } from "@/components/ui/button";
@@ -29,23 +35,29 @@ function validateReturnPath(value: unknown): string {
 export const Route = createFileRoute("/mitra-simulasi/$partnerId")({
   validateSearch: (search: Record<string, unknown>) => ({
     returnPath: validateReturnPath(search["return"]),
-    investorId: typeof search["investorId"] === "string" ? search["investorId"] : "",
   }),
   head: () => ({
     meta: [{ title: "Registrasi Mitra Simulasi — EXIT" }, { name: "robots", content: "noindex" }],
   }),
   component: SimulatedPartnerRegistration,
 });
-
 function SimulatedPartnerRegistration() {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+
+  if (pathname.includes("/transaksi/")) {
+    return <Outlet />;
+  }
+
+  return <SimulatedPartnerRegistrationPage />;
+}
+function SimulatedPartnerRegistrationPage() {
   const { partnerId } = Route.useParams();
-  const { investorId: requestedInvestorId, returnPath } = Route.useSearch();
-  const { user } = useExit();
-  const authenticatedInvestorId = user.email.trim().toLowerCase();
-  const identityMatches =
-    !!authenticatedInvestorId &&
-    !!requestedInvestorId.trim() &&
-    requestedInvestorId.trim().toLowerCase() === authenticatedInvestorId;
+  const { returnPath } = Route.useSearch();
+const { user } = useExit();
+const authenticatedInvestorId = user.email.trim().toLowerCase();
+const identityMatches = !!authenticatedInvestorId;
   const partner = partners.find((item) => item.id === partnerId);
   const [name, setName] = useState("");
   const [consent, setConsent] = useState(false);

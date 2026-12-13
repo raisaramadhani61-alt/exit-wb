@@ -110,8 +110,12 @@ function findAccount(
   partnerId: string,
   investorId: string,
 ): StoredPartnerAccount | undefined {
+  const normalizedInvestorId = investorId.trim().toLowerCase();
+
   return state.accounts.find(
-    (account) => account.partnerId === partnerId && account.investorId === investorId,
+    (account) =>
+      account.partnerId === partnerId &&
+      account.investorId.trim().toLowerCase() === normalizedInvestorId,
   );
 }
 
