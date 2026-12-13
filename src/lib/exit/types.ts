@@ -67,6 +67,7 @@ export interface Listing {
   riskLevel: RiskLevel;
   paymentStatus: PaymentStatus;
   sellerName: string;
+  ownerId?: string;
   sellerSince: string;
   listedAt: string;
   status: ListingStatus;
@@ -117,6 +118,8 @@ export interface SellerTransaction {
 
 export interface Offer {
   id: string;
+  ownerId?: string;
+  sellerName?: string;
   positionId: string | null;
   title: string;
   instrument: Instrument;

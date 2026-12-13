@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Building, Info, LayoutGrid, Layers, List, SearchX, Sparkles, Target } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { fetchSharedOffers } from "@/lib/exit/integrations/shared-offers";
 import { AppHeader, HeaderSearch } from "@/components/exit/AppHeader";
 import { AiAdvisor } from "@/components/exit/AiAdvisor";
 import { OfferCard } from "@/components/exit/OfferCard";
@@ -8,7 +9,7 @@ import { EmptyState } from "@/components/exit/ui";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { listingMatch } from "@/lib/exit/selectors";
-import { useExit } from "@/lib/exit/store";
+import { mergeSharedOffers, useExit } from "@/lib/exit/store";
 import type { Instrument } from "@/lib/exit/types";
 import { cn } from "@/lib/utils";
 
@@ -89,6 +90,28 @@ function FilterSelect({
 
 function Marketplace() {
   const s = useExit();
+    useEffect(() => {
+    let active = true;
+
+    async function loadSharedOffers() {
+      try {
+        const sharedOffers = await fetchSharedOffers();
+
+if (!active) return;
+
+mergeSharedOffers(sharedOffers);
+console.log("Shared Offers berhasil dimuat:", sharedOffers.length);
+      } catch (error) {
+        console.error("Gagal mengambil Shared Offers:", error);
+      }
+    }
+
+    void loadSharedOffers();
+
+      return () => {
+      active = false;
+    };
+  }, [s.session.userId]);
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const [query, setQuery] = useState(search.q ?? "");
