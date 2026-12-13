@@ -16,6 +16,7 @@ import { projectImage } from "@/lib/exit/images";
 import { BUYER_TX_STEPS } from "@/lib/exit/seed";
 import { partnerName } from "@/lib/exit/selectors";
 import { cancelRequest, fastForward, useExit } from "@/lib/exit/store";
+import { initiatePartnerTransaction } from "@/lib/exit/integrations/partner-transactions";
 import { cn } from "@/lib/utils";
 import { useKycStatus } from "@/lib/kyc";
 
@@ -71,7 +72,21 @@ function RequestDetail() {
   const waitingSeller =
     r.status === "Menunggu" ||
     s.negotiations.find((n) => n.id === r.negotiationId)?.status === "Menunggu Pihak Lain";
+  const handlePartnerPayment = () => {
+    if (!kyc.approved) {
+      toast.error("Selesaikan verifikasi KYC terlebih dahulu.");
+      return;
+    }
 
+    const result = initiatePartnerTransaction(r.id);
+
+    if (!result.supported) {
+      toast.error(result.reason);
+      return;
+    }
+
+    window.location.assign(result.data.checkoutPath);
+  };
   return (
     <>
       <AppHeader title="Detail Permintaan" search={false} />
@@ -191,13 +206,31 @@ function RequestDetail() {
                 </ol>
               </>
             ) : (
-              <p className="text-sm text-foreground/75">
-                {r.status === "Menunggu Pembayaran"
-                  ? "Harga sudah disepakati. Pembayaran dan pengalihan posisi dilakukan melalui platform mitra asal. EXIT tidak menerima atau menahan dana."
-                  : r.status === "Ditolak"
-                    ? "Permintaan ini ditolak atau dibatalkan."
-                    : "Status proses akan diperbarui setelah ada konfirmasi dari platform mitra asal."}
-              </p>
+              <div className="space-y-4">
+  <p className="text-sm text-foreground/75">
+    {r.status === "Menunggu Pembayaran"
+      ? "Harga sudah disepakati. Pembayaran dan pengalihan posisi dilakukan melalui platform mitra asal. EXIT tidak menerima atau menahan dana."
+      : r.status === "Ditolak"
+        ? "Permintaan ini ditolak atau dibatalkan."
+        : "Status proses akan diperbarui setelah ada konfirmasi dari platform mitra asal."}
+  </p>
+
+  {r.status === "Menunggu Pembayaran" && (
+  <Button
+    variant="gold"
+    disabled={!kyc.approved}
+    onClick={handlePartnerPayment}
+  >
+    <Landmark className="mr-2 size-4" />
+    Lanjutkan Pembayaran di Mitra
+  </Button>
+)}
+  {!kyc.approved && r.status === "Menunggu Pembayaran" && (
+    <p className="text-xs text-muted-foreground">
+      Pembayaran tersedia setelah verifikasi KYC disetujui.
+    </p>
+  )}
+</div>
             )}
           </Panel>
         </div>

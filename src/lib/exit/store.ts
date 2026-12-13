@@ -186,10 +186,14 @@ function activity(a: Omit<Activity, "id" | "at"> & { at?: string }): Activity {
   return { id: uid("ac"), at: a.at ?? now(), ...a };
 }
 
+
 function notify(s: ExitState, title: string, body: string, to?: string): ExitState {
   return {
     ...s,
-    notifications: [{ id: uid("nt"), title, body, at: now(), read: false, to }, ...s.notifications],
+    notifications: [
+      { id: uid("nt"), title, body, at: now(), read: false, to },
+      ...s.notifications,
+    ],
   };
 }
 
@@ -985,9 +989,120 @@ export function processScheduled() {
     return next;
   });
 }
+/** Simulated "seller response" button for demos — runs the pending event now. */
 
 /** Simulated "seller response" button for demos — runs the pending event now. */
+/** Simulated seller response button for demos. */
 export function fastForward(targetId: string) {
-  set((s) => ({ ...s, scheduled: s.scheduled.map((x) => (x.targetId === targetId ? { ...x, dueAt: 0 } : x)) }));
+  set((s) => ({
+    ...s,
+    scheduled: s.scheduled.map((x) =>
+      x.targetId === targetId ? { ...x, dueAt: 0 } : x
+    ),
+  }));
+
   processScheduled();
 }
+
+/** Complete takeover only after trusted partner transfer confirmation. */
+
+/** Complete takeover only after trusted partner transfer confirmation. */
+export function completeTakeover(requestId: string): boolean {
+  let completed = false;
+
+  set((s) => {
+    const request = s.requests.find((r) => r.id === requestId);
+
+    // Prevent duplicate completion.
+    if (!request || request.status !== "Menunggu Pembayaran") return s;
+
+    const listing = request.listingId
+      ? s.listings.find((l) => l.id === request.listingId)
+      : undefined;
+
+    // A listing is required to create a complete portfolio position.
+    if (!listing) return s;
+
+    const positionId = `takeover-${request.id}`;
+
+    if (s.positions.some((p) => p.id === positionId)) return s;
+
+    const price = request.agreedPrice ?? request.offeredPrice;
+    const remaining = request.remainingPrincipal;
+    const tenor = Math.max(request.tenorRemaining, 1);
+    const monthlyInstallment =
+      remaining / tenor + (remaining * request.returnRate) / 1200;
+
+    const newPosition: Position = {
+      id: positionId,
+      title: request.title,
+      image: request.image,
+      instrument: request.instrument,
+      partnerId: request.partnerId,
+      sector: listing.sector,
+      location: listing.location,
+      invested: price,
+      outstanding: remaining,
+      returnRate: request.returnRate,
+      earned: 0,
+      tenorTotal: listing.tenorTotal,
+      tenorRemaining: request.tenorRemaining,
+      paymentStatus: listing.paymentStatus,
+      status: "Aktif",
+      verified: true,
+      startedAt: now(),
+      nextPaymentDate: listing.nextPaymentDate,
+      nextPaymentAmount: monthlyInstallment,
+      grade: listing.grade,
+      acquiredVia: "Take-Over EXIT",
+    };
+
+    const offer = listing.myOfferId
+      ? s.offers.find((o) => o.id === listing.myOfferId)
+      : undefined;
+
+    let next: ExitState = {
+      ...s,
+      requests: patch(s.requests, request.id, { status: "Selesai" }),
+      listings: patch(s.listings, listing.id, { status: "Terjual" }),
+      positions: [
+        newPosition,
+        ...(offer?.positionId
+          ? s.positions.map((p) =>
+              p.id === offer.positionId
+                ? { ...p, status: "Dialihkan" as const }
+                : p,
+            )
+          : s.positions),
+      ],
+      offers: offer
+        ? patch(s.offers, offer.id, { status: "Selesai" })
+        : s.offers,
+      activities: [
+        activity({
+          category: "Transaksi",
+          title: "Take-Over Berhasil",
+          project: request.title,
+          ref: makeRef("TX"),
+          status: "Selesai",
+          amount: price,
+        }),
+        ...s.activities,
+      ],
+    };
+
+    next = notify(
+      next,
+      "Take-Over Berhasil",
+      `${request.title} telah masuk ke Portfolio Anda.`,
+      "/portfolio",
+    );
+
+    completed = true;
+    return next;
+  });
+
+  return completed;
+}
+
+

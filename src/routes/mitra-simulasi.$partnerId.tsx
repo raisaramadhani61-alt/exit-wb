@@ -1,4 +1,10 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import {
+  Link,
+  Outlet,
+  createFileRoute,
+  notFound,
+  useRouterState,
+} from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { PartnerMark } from "@/components/exit/ui";
 import { Button } from "@/components/ui/button";
@@ -36,8 +42,18 @@ export const Route = createFileRoute("/mitra-simulasi/$partnerId")({
   }),
   component: SimulatedPartnerRegistration,
 });
-
 function SimulatedPartnerRegistration() {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+
+  if (pathname.includes("/transaksi/")) {
+    return <Outlet />;
+  }
+
+  return <SimulatedPartnerRegistrationPage />;
+}
+function SimulatedPartnerRegistrationPage() {
   const { partnerId } = Route.useParams();
   const { investorId: requestedInvestorId, returnPath } = Route.useSearch();
   const { user } = useExit();

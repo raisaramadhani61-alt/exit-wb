@@ -55,7 +55,7 @@ function Login() {
         if (signOutError) throw signOutError;
         throw new Error("Verifikasi email OTP diperlukan sebelum masuk. Periksa email Anda.");
       }
-      login(id.trim(), remember, data.user.id, data.user.user_metadata?.["full_name"] ?? "");
+      login(data.user.email ?? id.trim(), remember, data.user.id, data.user.user_metadata?.["full_name"] ?? "");
       await navigate({ to: "/overview" });
     } catch (cause) {
       setErr(
