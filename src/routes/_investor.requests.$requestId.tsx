@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Check, Handshake, Landmark, MessagesSquare } from "lucide-react";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/exit/AppHeader";
