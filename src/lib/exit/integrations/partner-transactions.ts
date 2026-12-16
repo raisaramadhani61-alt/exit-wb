@@ -19,6 +19,7 @@ export interface StoredPartnerTransaction {
   partnerId: string;
   internalRef: string;
   partnerRef: string;
+  paymentMethod: "virtual_account" | "bank_transfer" | null;
   paymentState: PartnerPaymentState;
   transferState: PartnerTransferState;
   history: PartnerTransactionHistoryEntry[];
@@ -201,6 +202,7 @@ export function initiatePartnerTransaction(
       partnerId: request.partnerId,
       internalRef: `EXIT-${Date.now()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
       partnerRef: `SIM-${request.partnerId.toUpperCase()}-${Date.now()}`,
+      paymentMethod: null,
       paymentState: "not_started",
       transferState: "unknown",
       history: [],
@@ -219,7 +221,7 @@ export function initiatePartnerTransaction(
 
   return success({
     transaction: snapshot(transaction),
-    checkoutPath: `/mitra-simulasi/${request.partnerId}/transaksi/${requestId}`,
+    checkoutPath: `/mitra-simulasi/${request.partnerId}/transaksi/${requestId}?investorId=${encodeURIComponent(getState().user.email)}`,
   });
 }
 
@@ -238,6 +240,19 @@ export function partnerPay(requestId: string): PartnerAdapterResult<PartnerTrans
   const storage = readStorage();
   const current = storage[requestId];
   if (!current) return { supported: false, reason: "Transaksi mitra tidak ditemukan." };
+  const account = getSimulatedPartnerAccount(
+  current.partnerId,
+  getState().user.email,
+);
+
+if (!account.supported) return account;
+
+if (account.data?.connectionStatus !== "connected") {
+  return {
+    supported: false,
+    reason: "Akun Anda belum terhubung dan terverifikasi di mitra asal listing.",
+  };
+}
   if (current.paymentState !== "not_started" && current.paymentState !== "pending") {
     return success(snapshot(current));
   }
@@ -335,4 +350,66 @@ export function partnerAllowsAdvance(
   if (nextStep === totalSteps - 1) return transaction.transferState === "completed";
   if (nextStep === 1) return transaction.paymentState === "paid";
   return transaction.transferState === "approved" || transaction.transferState === "processing";
+}
+
+export function partnerConfirmTransfer(
+  requestId: string,
+): PartnerAdapterResult<PartnerTransactionSnapshot> {
+  if (EXIT_MODE === "production") return unsupported();
+
+  const request = findRequest(requestId);
+  if (!request) {
+    return { supported: false, reason: "Permintaan tidak ditemukan." };
+  }
+
+  const account = getSimulatedPartnerAccount(
+    request.partnerId,
+    getState().user.email,
+  );
+
+  if (!account.supported) return account;
+
+  if (account.data?.connectionStatus !== "connected") {
+    return {
+      supported: false,
+      reason: "Akun mitra belum terhubung.",
+    };
+  }
+
+  const current = readStorage()[requestId];
+
+  if (!current) {
+    return {
+      supported: false,
+      reason: "Transaksi mitra tidak ditemukan.",
+    };
+  }
+
+  if (
+    current.paymentState !== "paid" ||
+    current.transferState !== "pending_partner_approval"
+  ) {
+    return {
+      supported: false,
+      reason: "Pengalihan hanya dapat dikonfirmasi setelah pembayaran berhasil.",
+    };
+  }
+
+  const updated = updateFromPartner(
+    requestId,
+    current.updatedAt,
+    current.transferState,
+    "paid",
+    "completed",
+    "Mitra mengonfirmasi pengalihan kepemilikan investasi.",
+  );
+
+  if (!updated) {
+    return {
+      supported: false,
+      reason: "Status transaksi berubah. Muat ulang dan periksa transaksi.",
+    };
+  }
+
+  return success(snapshot(updated));
 }

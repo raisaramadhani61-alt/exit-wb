@@ -35,6 +35,7 @@ import { Route as InvestorPortfolioIndexRouteImport } from './routes/_investor.p
 import { Route as InvestorPortfolioPositionIdRouteImport } from './routes/_investor.portfolio.$positionId'
 import { Route as InvestorRequestsIndexRouteImport } from './routes/_investor.requests.index'
 import { Route as InvestorRequestsRequestIdRouteImport } from './routes/_investor.requests.$requestId'
+import { Route as MitraSimulasiPartnerIdTransaksiRequestIdRouteImport } from './routes/mitra-simulasi.$partnerId.transaksi.$requestId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -171,6 +172,12 @@ const InvestorRequestsRequestIdRoute =
     path: '/requests/$requestId',
     getParentRoute: () => InvestorRoute,
   } as any)
+const MitraSimulasiPartnerIdTransaksiRequestIdRoute =
+  MitraSimulasiPartnerIdTransaksiRequestIdRouteImport.update({
+    id: '/transaksi/$requestId',
+    path: '/transaksi/$requestId',
+    getParentRoute: () => MitraSimulasiPartnerIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -189,7 +196,7 @@ export interface FileRoutesByFullPath {
   '/partners': typeof InvestorPartnersRoute
   '/profile': typeof InvestorProfileRoute
   '/exit-ops/kyc': typeof ExitOpsKycRoute
-  '/mitra-simulasi/$partnerId': typeof MitraSimulasiPartnerIdRoute
+  '/mitra-simulasi/$partnerId': typeof MitraSimulasiPartnerIdRouteWithChildren
   '/marketplace/$listingId': typeof InvestorMarketplaceListingIdRoute
   '/negotiations/$negotiationId': typeof InvestorNegotiationsNegotiationIdRoute
   '/portfolio/$positionId': typeof InvestorPortfolioPositionIdRoute
@@ -198,6 +205,7 @@ export interface FileRoutesByFullPath {
   '/negotiations/': typeof InvestorNegotiationsIndexRoute
   '/portfolio/': typeof InvestorPortfolioIndexRoute
   '/requests/': typeof InvestorRequestsIndexRoute
+  '/mitra-simulasi/$partnerId/transaksi/$requestId': typeof MitraSimulasiPartnerIdTransaksiRequestIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -216,7 +224,7 @@ export interface FileRoutesByTo {
   '/partners': typeof InvestorPartnersRoute
   '/profile': typeof InvestorProfileRoute
   '/exit-ops/kyc': typeof ExitOpsKycRoute
-  '/mitra-simulasi/$partnerId': typeof MitraSimulasiPartnerIdRoute
+  '/mitra-simulasi/$partnerId': typeof MitraSimulasiPartnerIdRouteWithChildren
   '/marketplace/$listingId': typeof InvestorMarketplaceListingIdRoute
   '/negotiations/$negotiationId': typeof InvestorNegotiationsNegotiationIdRoute
   '/portfolio/$positionId': typeof InvestorPortfolioPositionIdRoute
@@ -225,6 +233,7 @@ export interface FileRoutesByTo {
   '/negotiations': typeof InvestorNegotiationsIndexRoute
   '/portfolio': typeof InvestorPortfolioIndexRoute
   '/requests': typeof InvestorRequestsIndexRoute
+  '/mitra-simulasi/$partnerId/transaksi/$requestId': typeof MitraSimulasiPartnerIdTransaksiRequestIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -245,7 +254,7 @@ export interface FileRoutesById {
   '/_investor/partners': typeof InvestorPartnersRoute
   '/_investor/profile': typeof InvestorProfileRoute
   '/exit-ops/kyc': typeof ExitOpsKycRoute
-  '/mitra-simulasi/$partnerId': typeof MitraSimulasiPartnerIdRoute
+  '/mitra-simulasi/$partnerId': typeof MitraSimulasiPartnerIdRouteWithChildren
   '/_investor/marketplace/$listingId': typeof InvestorMarketplaceListingIdRoute
   '/_investor/negotiations/$negotiationId': typeof InvestorNegotiationsNegotiationIdRoute
   '/_investor/portfolio/$positionId': typeof InvestorPortfolioPositionIdRoute
@@ -254,6 +263,7 @@ export interface FileRoutesById {
   '/_investor/negotiations/': typeof InvestorNegotiationsIndexRoute
   '/_investor/portfolio/': typeof InvestorPortfolioIndexRoute
   '/_investor/requests/': typeof InvestorRequestsIndexRoute
+  '/mitra-simulasi/$partnerId/transaksi/$requestId': typeof MitraSimulasiPartnerIdTransaksiRequestIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -283,6 +293,7 @@ export interface FileRouteTypes {
     | '/negotiations/'
     | '/portfolio/'
     | '/requests/'
+    | '/mitra-simulasi/$partnerId/transaksi/$requestId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -310,6 +321,7 @@ export interface FileRouteTypes {
     | '/negotiations'
     | '/portfolio'
     | '/requests'
+    | '/mitra-simulasi/$partnerId/transaksi/$requestId'
   id:
     | '__root__'
     | '/'
@@ -338,6 +350,7 @@ export interface FileRouteTypes {
     | '/_investor/negotiations/'
     | '/_investor/portfolio/'
     | '/_investor/requests/'
+    | '/mitra-simulasi/$partnerId/transaksi/$requestId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -352,7 +365,7 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   UserFlowRoute: typeof UserFlowRoute
   ExitOpsKycRoute: typeof ExitOpsKycRoute
-  MitraSimulasiPartnerIdRoute: typeof MitraSimulasiPartnerIdRoute
+  MitraSimulasiPartnerIdRoute: typeof MitraSimulasiPartnerIdRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -539,6 +552,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InvestorRequestsRequestIdRouteImport
       parentRoute: typeof InvestorRoute
     }
+    '/mitra-simulasi/$partnerId/transaksi/$requestId': {
+      id: '/mitra-simulasi/$partnerId/transaksi/$requestId'
+      path: '/transaksi/$requestId'
+      fullPath: '/mitra-simulasi/$partnerId/transaksi/$requestId'
+      preLoaderRoute: typeof MitraSimulasiPartnerIdTransaksiRequestIdRouteImport
+      parentRoute: typeof MitraSimulasiPartnerIdRoute
+    }
   }
 }
 
@@ -581,6 +601,21 @@ const InvestorRouteWithChildren = InvestorRoute._addFileChildren(
   InvestorRouteChildren,
 )
 
+interface MitraSimulasiPartnerIdRouteChildren {
+  MitraSimulasiPartnerIdTransaksiRequestIdRoute: typeof MitraSimulasiPartnerIdTransaksiRequestIdRoute
+}
+
+const MitraSimulasiPartnerIdRouteChildren: MitraSimulasiPartnerIdRouteChildren =
+  {
+    MitraSimulasiPartnerIdTransaksiRequestIdRoute:
+      MitraSimulasiPartnerIdTransaksiRequestIdRoute,
+  }
+
+const MitraSimulasiPartnerIdRouteWithChildren =
+  MitraSimulasiPartnerIdRoute._addFileChildren(
+    MitraSimulasiPartnerIdRouteChildren,
+  )
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   InvestorRoute: InvestorRouteWithChildren,
@@ -593,7 +628,7 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   UserFlowRoute: UserFlowRoute,
   ExitOpsKycRoute: ExitOpsKycRoute,
-  MitraSimulasiPartnerIdRoute: MitraSimulasiPartnerIdRoute,
+  MitraSimulasiPartnerIdRoute: MitraSimulasiPartnerIdRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

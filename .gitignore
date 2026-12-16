@@ -32,8 +32,24 @@ dist-ssr
 *.sw?
 .env
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 .vercel/
 .vercel
 .env*
 >>>>>>> b4be4b3 (Update gitignore for local environment files)
+=======
+.vercel/
+.vercel
+.env*
+
+# Ignore legacy local Supabase config
+. env
+
+# Ignore local review and backup files
+review-partner-transactions.txt
+review-store.txt
+store-backup-before-repair.ts
+store-comparison.txt
+store-original.ts
+>>>>>>> origin/main
