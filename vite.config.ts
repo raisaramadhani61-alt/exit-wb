@@ -1,4 +1,4 @@
-// @lovable.dev/vite-tanstack-config already includes the required plugins.
+
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
@@ -6,7 +6,8 @@ export default defineConfig({
     server: { entry: "server" },
   },
   nitro: {
-    // @ts-expect-error Vercel runtime configuration
+    preset: "vercel",
+     // @ts-expect-error Vercel runtime configuration
     vercel: {
       functions: {
         runtime: "nodejs22.x",
@@ -14,4 +15,3 @@ export default defineConfig({
     },
   },
 });
-

@@ -18,6 +18,7 @@ import { Route as FiturRouteImport } from './routes/fitur'
 import { Route as KebijakanPrivasiRouteImport } from './routes/kebijakan-privasi'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as RiskAssessmentRouteImport } from './routes/risk-assessment'
 import { Route as UserFlowRouteImport } from './routes/user-flow'
 import { Route as InvestorActivityRouteImport } from './routes/_investor.activity'
 import { Route as InvestorHelpRouteImport } from './routes/_investor.help'
@@ -79,6 +80,11 @@ const LoginRoute = LoginRouteImport.update({
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
   path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RiskAssessmentRoute = RiskAssessmentRouteImport.update({
+  id: '/risk-assessment',
+  path: '/risk-assessment',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UserFlowRoute = UserFlowRouteImport.update({
@@ -188,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/kebijakan-privasi': typeof KebijakanPrivasiRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/risk-assessment': typeof RiskAssessmentRoute
   '/user-flow': typeof UserFlowRoute
   '/activity': typeof InvestorActivityRoute
   '/help': typeof InvestorHelpRoute
@@ -216,6 +223,7 @@ export interface FileRoutesByTo {
   '/kebijakan-privasi': typeof KebijakanPrivasiRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/risk-assessment': typeof RiskAssessmentRoute
   '/user-flow': typeof UserFlowRoute
   '/activity': typeof InvestorActivityRoute
   '/help': typeof InvestorHelpRoute
@@ -246,6 +254,7 @@ export interface FileRoutesById {
   '/kebijakan-privasi': typeof KebijakanPrivasiRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/risk-assessment': typeof RiskAssessmentRoute
   '/user-flow': typeof UserFlowRoute
   '/_investor/activity': typeof InvestorActivityRoute
   '/_investor/help': typeof InvestorHelpRoute
@@ -276,6 +285,7 @@ export interface FileRouteTypes {
     | '/kebijakan-privasi'
     | '/login'
     | '/register'
+    | '/risk-assessment'
     | '/user-flow'
     | '/activity'
     | '/help'
@@ -304,6 +314,7 @@ export interface FileRouteTypes {
     | '/kebijakan-privasi'
     | '/login'
     | '/register'
+    | '/risk-assessment'
     | '/user-flow'
     | '/activity'
     | '/help'
@@ -333,6 +344,7 @@ export interface FileRouteTypes {
     | '/kebijakan-privasi'
     | '/login'
     | '/register'
+    | '/risk-assessment'
     | '/user-flow'
     | '/_investor/activity'
     | '/_investor/help'
@@ -363,6 +375,7 @@ export interface RootRouteChildren {
   KebijakanPrivasiRoute: typeof KebijakanPrivasiRoute
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
+  RiskAssessmentRoute: typeof RiskAssessmentRoute
   UserFlowRoute: typeof UserFlowRoute
   ExitOpsKycRoute: typeof ExitOpsKycRoute
   MitraSimulasiPartnerIdRoute: typeof MitraSimulasiPartnerIdRouteWithChildren
@@ -431,6 +444,13 @@ declare module '@tanstack/react-router' {
       path: '/register'
       fullPath: '/register'
       preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/risk-assessment': {
+      id: '/risk-assessment'
+      path: '/risk-assessment'
+      fullPath: '/risk-assessment'
+      preLoaderRoute: typeof RiskAssessmentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/user-flow': {
@@ -626,6 +646,7 @@ const rootRouteChildren: RootRouteChildren = {
   KebijakanPrivasiRoute: KebijakanPrivasiRoute,
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
+  RiskAssessmentRoute: RiskAssessmentRoute,
   UserFlowRoute: UserFlowRoute,
   ExitOpsKycRoute: ExitOpsKycRoute,
   MitraSimulasiPartnerIdRoute: MitraSimulasiPartnerIdRouteWithChildren,

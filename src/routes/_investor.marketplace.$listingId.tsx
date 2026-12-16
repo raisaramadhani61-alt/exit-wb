@@ -36,7 +36,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDate, formatPercent, formatRupiah, parseRupiah } from "@/lib/exit/format";
 import { projectImage } from "@/lib/exit/images";
-import { MATCH_LABEL, matchLevel, matchReasons } from "@/lib/exit/matching";
+import { MATCH_LABEL, matchBreakdown, matchLevel, matchReasons } from "@/lib/exit/matching";
 import { buildRisk } from "@/lib/exit/risk";
 import { INSTRUMENT_LABEL, listingMatch } from "@/lib/exit/selectors";
 import { submitTakeoverRequest, toggleFavorite, useExit } from "@/lib/exit/store";
@@ -101,6 +101,7 @@ function ListingDetail() {
 
   const partner = s.partners.find((p) => p.id === l.partnerId);
   const match = listingMatch(s, l);
+  const breakdown = matchBreakdown(s.user.riskProfile, l);
   const reasons = matchReasons(s.user.riskProfile, l);
   const fav = s.favorites.includes(l.id);
   const existing = s.requests.find(
@@ -556,7 +557,35 @@ function ListingDetail() {
                   style={{ width: `${match}%` }}
                 />
               </div>
+<div className="mt-5 space-y-3">
+  <p className="text-sm font-semibold text-foreground">
+    Rincian penilaian
+  </p>
 
+  {breakdown.factors.map((factor) => (
+    <div key={factor.key} className="space-y-1.5">
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <span className="font-medium text-foreground">
+          {factor.label}
+        </span>
+        <span className="num text-muted-foreground">
+          {factor.contribution.toFixed(1).replace(".", ",")} / {factor.weight}
+        </span>
+      </div>
+
+      <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+        <div
+          className="h-full rounded-full bg-amber-600"
+          style={{ width: `${factor.fit * 100}%` }}
+        />
+      </div>
+
+      <p className="text-xs text-muted-foreground">
+        Bobot penilaian {factor.weight}%
+      </p>
+    </div>
+  ))}
+</div>
               <ul className="mt-4 space-y-2">
                 {reasons.map((r) => (
                   <li key={r.text} className="flex gap-2 text-sm text-foreground/80">
