@@ -31,3 +31,9 @@ dist-ssr
 *.sln
 *.sw?
 .env
+<<<<<<< HEAD
+=======
+.vercel/
+.vercel
+.env*
+>>>>>>> b4be4b3 (Update gitignore for local environment files)
